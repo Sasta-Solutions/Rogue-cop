@@ -36,6 +36,12 @@ body{background:var(--ink);color:var(--fg);font-family:var(--mono);overflow:hidd
 #tdBtn{display:none;position:fixed;left:50%;top:60%;transform:translateX(-50%);pointer-events:auto;cursor:pointer;touch-action:manipulation;font-family:var(--display);font-weight:900;font-size:26px;letter-spacing:.12em;text-transform:uppercase;background:var(--amber);color:#101010;border:0;border-radius:3px;padding:12px 22px;box-shadow:0 6px 24px rgba(0,0,0,.55);white-space:nowrap}
 #tdBtn span{font-family:var(--mono);font-size:11px;font-weight:600;margin-left:12px;border:1px solid rgba(0,0,0,.45);border-radius:3px;padding:1px 6px;letter-spacing:0;vertical-align:middle}
 #tdBtn:hover{background:#ffd06b}#tdBtn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#gbBtn{display:none;position:fixed;left:50%;top:86%;transform:translateX(-50%);pointer-events:auto;cursor:pointer;touch-action:manipulation;font-family:var(--display);font-weight:900;font-size:26px;letter-spacing:.12em;text-transform:uppercase;background:var(--amber);color:#101010;border:0;border-radius:3px;padding:12px 22px;box-shadow:0 6px 24px rgba(0,0,0,.55);white-space:nowrap}
+#gbBtn span{font-family:var(--mono);font-size:11px;font-weight:600;margin-left:12px;border:1px solid rgba(0,0,0,.45);border-radius:3px;padding:1px 6px;letter-spacing:0;vertical-align:middle}
+#gbBtn:hover{background:#ffd06b}#gbBtn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#mdBtn{display:none;position:fixed;left:50%;top:94%;transform:translateX(-50%);pointer-events:auto;cursor:pointer;touch-action:manipulation;font-family:var(--display);font-weight:900;font-size:26px;letter-spacing:.12em;text-transform:uppercase;background:var(--amber);color:#101010;border:0;border-radius:3px;padding:12px 22px;box-shadow:0 6px 24px rgba(0,0,0,.55);white-space:nowrap}
+#mdBtn span{font-family:var(--mono);font-size:11px;font-weight:600;margin-left:12px;border:1px solid rgba(0,0,0,.45);border-radius:3px;padding:1px 6px;letter-spacing:0;vertical-align:middle}
+#mdBtn:hover{background:#ffd06b}#mdBtn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 #pkBtn{display:none;position:fixed;left:50%;top:78%;transform:translateX(-50%);pointer-events:auto;cursor:pointer;touch-action:manipulation;font-family:var(--display);font-weight:900;font-size:26px;letter-spacing:.12em;text-transform:uppercase;background:var(--amber);color:#101010;border:0;border-radius:3px;padding:12px 22px;box-shadow:0 6px 24px rgba(0,0,0,.55);white-space:nowrap}
 #pkBtn span{font-family:var(--mono);font-size:11px;font-weight:600;margin-left:12px;border:1px solid rgba(0,0,0,.45);border-radius:3px;padding:1px 6px;letter-spacing:0;vertical-align:middle}
 #pkBtn:hover{background:#ffd06b}#pkBtn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
@@ -165,7 +171,9 @@ kbd{font-family:var(--mono);font-size:11px;color:var(--fg);border:1px solid var(
 <div id="hud" hidden>
   <button id="tdBtn" type="button">Stealth takedown<span>E</span></button>
   <button id="swBtn" type="button">Swap weapon<span>Q</span></button>
-  <button id="pkBtn" type="button">Look under door<span>G</span></button>
+  <button id="pkBtn" type="button">Door camera<span>G</span></button>
+  <button id="gbBtn" type="button">Break glass<span>H</span></button>
+  <button id="mdBtn" type="button">Med kit<span>T</span></button>
   <div class="col">
     <div class="chip" id="armChip" hidden><span class="lbl">Armor</span><div class="bar"><i id="armFill" style="background:var(--blue)"></i></div><b id="armNum">50</b></div>
     <div class="chip"><span class="lbl">Health</span><div class="bar"><i id="hpFill"></i></div><b id="hpNum">100</b></div>
@@ -1180,7 +1188,7 @@ function reset(){
  enemies.forEach((e,i)=>{const d=L.enemyDefs[i];Object.assign(e,{x:d[0],z:d[1],h:d[2],hp:100,state:'idle',walking:false,wait:Math.random()*2+.5,chat:0,visit:null,shout:0,susT:0,look:0,arrived:false,joinT:0,faceT:0,iconT:0,burst:0,exec:false,fight:false,guard:false,dodgeT:0,cool:0,stun:0,flash:0,fall:0,path:null,target:null,lost:0,react:0});e.mesh.rotation.z=0;e.mesh.rotation.x=0;e.grabbed=false;e.found=false;setState(e,'idle');setFlash(e.mesh,false);setPose(e);});
  hostages.forEach((h,i)=>{const d=L.hostageDefs[i];h.free=false;h.x=d[0];h.z=d[1];h.ring.material.color.setHex(0xffbf3c);setPose(h);h.mesh.position.y=-.12;});
  bullets.forEach(b=>scene.remove(b.m));bullets.length=0;resetDoors();killed=0;playTime=0;cutting=null;cutProg=0;timeLeft=L.timeLimit;
- player.spare=spareMax();player.wstock={};PEEK.on=false;PEEK.dx=0;PEEK.dz=0;peekTouch=false;resetHostages();resetCops();pickFightEnemies();
+ player.spare=spareMax();player.wstock={};player.medUsed=false;PEEK.on=false;PEEK.dx=0;PEEK.dz=0;peekTouch=false;resetHostages();resetCops();pickFightEnemies();
  cam.x=player.x;cam.z=player.z;
 }
 function scaleEnemies(){
@@ -1795,14 +1803,15 @@ const OUTFITS={
  crimson:{name:'Crimson squad',price:8000,shirt:0x5a1420,vest:0x2a0a10,pants:0x1a1a1f,capc:0x2a0a10,hat:'cap',coat:0x6a1c28},
  gold:{name:'Chief gold',price:15000,shirt:0xd4a72c,vest:0x3a2d0b,pants:0x1f1f24,capc:0xf1c940,hat:'cap',coat:0xd4a72c}};
 const TONES=[0xf1c9a5,0xd9a27a,0xb27a52,0x8a5a3c,0x5a3a28];
-let GEAR={own:{},att:{},equip:'pistol',armor:-1,armorType:'light',outfit:'patrol',tone:1,ownO:{}};
+const TOOLS={cam:{name:'Door camera',price:5000,desc:'Slide it under a door (hold G). Shows the whole room beyond, all around the camera, and nobody can hear it.'},glass:{name:'Glass breaker',price:3500,desc:'Press H at a window to break it in complete silence. Nobody hears it.'},med:{name:'Field med kit',price:2500,desc:'Press T to heal 40 HP, once per mission.'}};
+let GEAR={tools:{},kit:[],own:{},att:{},equip:'pistol',armor:-1,armorType:'light',outfit:'patrol',tone:1,ownO:{}};
 const ATT_IDS=['sil','laser','dmg','rate','mag'];
 const REPAIR_PER=40;
 const ARMORS={light:{name:'Light body armor',max:50,price:3000,slow:1,desc:'Soaks 50 damage. No slowdown.'},medium:{name:'Medium body armor',max:100,price:7500,slow:.965,desc:'Soaks 100 damage. Slows you down a very tiny bit.'},heavy:{name:'Heavy body armor',max:200,price:14000,slow:.86,desc:'Soaks 200 damage. Noticeably slower on your feet.'}};
 function armorMax(){return GEAR.armor<0?0:ARMORS[GEAR.armorType].max;}
 function armorSlow(){return (GEAR.armor>=0&&player.armor>0)?ARMORS[GEAR.armorType].slow:1;}
 try{const s=JSON.parse(localStorage.getItem('hotEntryGear'));if(s&&typeof s==='object'){
- GEAR={own:s.own||{},att:s.att||{},equip:s.equip||'pistol',armor:typeof s.armor==='number'?s.armor:-1,armorType:ARMORS_OK(s.armorType),outfit:OUTFITS[s.outfit]?s.outfit:'patrol',tone:(s.tone>=0&&s.tone<TONES.length)?s.tone|0:1,ownO:s.ownO||{}};
+ GEAR={tools:s.tools||{},kit:Array.isArray(s.kit)?s.kit.filter(k=>TOOLS[k]).slice(0,2):[],own:s.own||{},att:s.att||{},equip:s.equip||'pistol',armor:typeof s.armor==='number'?s.armor:-1,armorType:ARMORS_OK(s.armorType),outfit:OUTFITS[s.outfit]?s.outfit:'patrol',tone:(s.tone>=0&&s.tone<TONES.length)?s.tone|0:1,ownO:s.ownO||{}};
  if(!s.att){const eq=GEAR.equip,a={};for(const k of ATT_IDS)if(GEAR.own[k]){a[k]=1;delete GEAR.own[k];}GEAR.att[eq]=a;}
  if(GEAR.equip!=='pistol'&&!GEAR.own[GEAR.equip])GEAR.equip='pistol';}}catch(e){}
 function saveGear(){try{localStorage.setItem('hotEntryGear',JSON.stringify(GEAR));}catch(e){}}
@@ -1849,6 +1858,9 @@ function renderShop(){
   h+=shopRow(b.name,d,owned?(on?'<button class="btn ghost sbtn" disabled>Equipped</button>':'<button class="btn sbtn" data-a="equip" data-id="'+id+'">Equip</button>'):'<button class="btn sbtn" data-a="buy" data-id="'+id+'"'+(CASH<WPN_PRICE[id]?' disabled':'')+'>'+money(WPN_PRICE[id])+'</button>');}
  h+='<h3>Attachments <small>fitted to your equipped weapon: '+wpn().name+'. Swap weapons at your cruiser in a mission.</small></h3>';
  for(const a of ATTACH)h+=shopRow(a.name,a.desc,attOf()[a.id]?'<button class="btn ghost sbtn" disabled>Fitted</button>':'<button class="btn sbtn" data-a="buy" data-id="'+a.id+'"'+(CASH<a.price?' disabled':'')+'>'+money(a.price)+'</button>');
+ h+='<h3>Tools <small>carry up to 2 per mission ('+GEAR.kit.length+' / 2)</small></h3>';
+ for(const id in TOOLS){const T=TOOLS[id],own=GEAR.tools[id],on=GEAR.kit.indexOf(id)>=0;
+  h+=shopRow(T.name,T.desc,own?'<button class="btn'+(on?' ghost':'')+' sbtn" data-a="kit" data-id="'+id+'">'+(on?'Packed \u2713':'Pack')+'</button>':'<button class="btn sbtn" data-a="buy" data-id="tool-'+id+'"'+(CASH<T.price?' disabled':'')+'>'+money(T.price)+'</button>');}
  h+='<h3>Wardrobe <small>cosmetic only</small></h3>';
  for(const id in OUTFITS){const o=OUTFITS[id],owned=o.price===0||GEAR.ownO[id],on=GEAR.outfit===id;
   h+=shopRow(o.name,'<span class="sw" style="background:#'+o.shirt.toString(16).padStart(6,'0')+'"></span><span class="sw" style="background:#'+o.vest.toString(16).padStart(6,'0')+'"></span><span class="sw" style="background:#'+o.pants.toString(16).padStart(6,'0')+'"></span>',owned?(on?'<button class="btn ghost sbtn" disabled>Wearing</button>':'<button class="btn sbtn" data-a="wear" data-id="'+id+'">Wear</button>'):'<button class="btn sbtn" data-a="buy" data-id="outfit-'+id+'"'+(CASH<o.price?' disabled':'')+'>'+money(o.price)+'</button>');}
@@ -1863,12 +1875,13 @@ function renderShop(){
 function shopMsg(t,col){const e=$('sToast');e.textContent=t;e.style.color=col||'';e.classList.remove('go');void e.offsetWidth;e.classList.add('go');}
 function shopAct(a,id){
  if(a==='equip'){GEAR.equip=id;saveGear();shopMsg(WPN[id].name+' equipped','#5fe28c');}
+ else if(a==='kit'){const i=GEAR.kit.indexOf(id);if(i>=0)GEAR.kit.splice(i,1);else if(GEAR.kit.length>=2){shopMsg('You can only carry 2 tools','#ff4a3c');return;}else GEAR.kit.push(id);saveGear();shopMsg('Loadout updated','#5fe28c');}
  else if(a==='wear'){GEAR.outfit=id;saveGear();applySkin();shopMsg(OUTFITS[id].name+' on','#5fe28c');}
  else if(a==='tone'){GEAR.tone=+id;saveGear();applySkin();shopMsg('Complexion changed','#5fe28c');}
  else if(a==='repair'){const c=armorFixCost();if(CASH<c)return;CASH-=c;GEAR.armor=armorMax();saveCash();saveGear();shopMsg('Armor repaired','#5fe28c');}
- else{let p=0;if(id.indexOf('outfit-')===0)p=OUTFITS[id.slice(7)].price;else if(WPN_PRICE[id])p=WPN_PRICE[id];else if(id.indexOf('armor-')===0)p=ARMORS[id.slice(6)].price;else p=ATTACH.find(x=>x.id===id).price;
+ else{let p=0;if(id.indexOf('tool-')===0)p=TOOLS[id.slice(5)].price;else if(id.indexOf('outfit-')===0)p=OUTFITS[id.slice(7)].price;else if(WPN_PRICE[id])p=WPN_PRICE[id];else if(id.indexOf('armor-')===0)p=ARMORS[id.slice(6)].price;else p=ATTACH.find(x=>x.id===id).price;
   if(CASH<p){shopMsg('Not enough cash','#ff4a3c');return;}
-  CASH-=p;if(id.indexOf('outfit-')===0){GEAR.ownO[id.slice(7)]=1;GEAR.outfit=id.slice(7);applySkin();}else if(id.indexOf('armor-')===0){GEAR.armorType=id.slice(6);GEAR.armor=ARMORS[GEAR.armorType].max;}else if(WPN_PRICE[id])GEAR.own[id]=1;else attOf()[id]=1;saveCash();saveGear();shopMsg('Purchased','#5fe28c');}
+  CASH-=p;if(id.indexOf('tool-')===0){const t=id.slice(5);GEAR.tools[t]=1;if(GEAR.kit.length<2)GEAR.kit.push(t);}else if(id.indexOf('outfit-')===0){GEAR.ownO[id.slice(7)]=1;GEAR.outfit=id.slice(7);applySkin();}else if(id.indexOf('armor-')===0){GEAR.armorType=id.slice(6);GEAR.armor=ARMORS[GEAR.armorType].max;}else if(WPN_PRICE[id])GEAR.own[id]=1;else attOf()[id]=1;saveCash();saveGear();shopMsg('Purchased','#5fe28c');}
  renderShop();
 }
 function showShop(){state='shop';$('board').hidden=true;$('shop').hidden=false;renderShop();}
@@ -2287,25 +2300,37 @@ function doorPeek(){
  return {d:best,ux,uz,px,pz};
 }
 function updatePeek(dt){
- const held=(keys.KeyG||peekTouch)&&!tk&&!cutting&&state==='play',p=held?doorPeek():null;
+ const held=hasTool('cam')&&(keys.KeyG||peekTouch)&&!tk&&!cutting&&state==='play',p=held?doorPeek():null;
  if(!p){PEEK.on=false;PEEK.t=0;return;}
  if(!PEEK.on){PEEK.on=true;PEEK.t=0;toast('Looking under the door','#93a1ba');}
  PEEK.dx=p.ux;PEEK.dz=p.uz;PEEK.x=p.px;PEEK.z=p.pz;PEEK.a=Math.atan2(p.uz,p.ux);PEEK.t+=dt;
  player.h=turnToward(player.h,PEEK.a,dt*10);player.vx=0;player.vz=0;
- if(PEEK.t>2.6&&!PEEK.alerted){PEEK.alerted=true;for(const e of enemies){if(e.state!=='idle')continue;if(Math.hypot(e.x-p.px,e.z-p.pz)<2.2)goSus(e,player.x,player.z);}}
  if(PEEK.t<.05)PEEK.alerted=false;
 }
 function peekSees(x,z){
- if(!PEEK.on)return false;const dx=x-PEEK.x,dz=z-PEEK.z,d=Math.hypot(dx,dz);if(d>9)return false;
- if(d>.4&&Math.abs(angDiff(Math.atan2(dz,dx),PEEK.a))>.62)return false;
+ if(!PEEK.on)return false;const dx=x-PEEK.x,dz=z-PEEK.z,d=Math.hypot(dx,dz);if(d>7)return false;
  return los(PEEK.x,PEEK.z,x,z);
 }
 function peekFog(){
  if(!PEEK.on)return;
  const c=toScreen(PEEK.x,.9,PEEK.z),c2=toScreen(PEEK.x+1,.9,PEEK.z),ppu=Math.hypot(c2[0]-c[0],c2[1]-c[1]);
  const pts=[[PEEK.x,PEEK.z]],n=36;
- for(let i=0;i<=n;i++){const a=PEEK.a-.62+1.24*i/n,d=castRay(PEEK.x,PEEK.z,a,9);pts.push([PEEK.x+Math.cos(a)*d,PEEK.z+Math.sin(a)*d]);}
- cutPoly(pts,.8,9*ppu,.3,c[0],c[1]);
+ for(let i=0;i<=n;i++){const a=Math.PI*2*i/n,d=castRay(PEEK.x,PEEK.z,a,7);pts.push([PEEK.x+Math.cos(a)*d,PEEK.z+Math.sin(a)*d]);}
+ cutPoly(pts,.85,7*ppu,.3,c[0],c[1]);
+}
+
+/* ---------- tools: pack 2 in the Armory ---------- */
+function hasTool(id){return GEAR.kit.indexOf(id)>=0;}
+function useGlassBreaker(){
+ if(state!=='play'||tk||!hasTool('glass'))return;
+ const nw=nearWindow();if(!nw){toast('No window in reach','#93a1ba');return;}
+ breakWindow(nw.w,false,false);toast('Window broken silently','#5fe28c');
+}
+function useMedKit(){
+ if(state!=='play'||tk||!hasTool('med'))return;
+ if(player.medUsed){toast('Med kit already used','#93a1ba');return;}
+ if(player.hp>=100){toast('Already at full health','#93a1ba');return;}
+ player.medUsed=true;player.hp=Math.min(100,player.hp+40);toast('Med kit  +40 HP','#5fe28c');
 }
 
 /* ---------- camera + faded vision overlay ---------- */
@@ -2414,6 +2439,8 @@ function onPress(code){
  if(state!=='play')return;
  if(code==='KeyR')startReload();
  if(code==='KeyQ')swapWeapon();
+ if(code==='KeyH')useGlassBreaker();
+ if(code==='KeyT')useMedKit();
  if(tk)return;
  if(code==='KeyC'){player.crouch=!player.crouch;toast(player.crouch?'Crouching':'Standing','#93a1ba');}
  if(code==='KeyE'){const h=nearHostage();if(h){cutting=h;cutProg=0;}else{const tt=takedownTarget();if(tt)startTakedown(tt);else kick();}}
@@ -2427,6 +2454,7 @@ document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on');setKey(k,true);});
  const up=()=>{b.classList.remove('on');setKey(k,false);};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);});
 {const pk=$('pkBtn');pk.addEventListener('pointerdown',e=>{e.preventDefault();peekTouch=true;});['pointerup','pointercancel','pointerleave'].forEach(n=>pk.addEventListener(n,()=>{peekTouch=false;}));}
+$('gbBtn').addEventListener('pointerdown',e=>{e.preventDefault();useGlassBreaker();});$('mdBtn').addEventListener('pointerdown',e=>{e.preventDefault();useMedKit();});
 $('swBtn').addEventListener('pointerdown',e=>{e.preventDefault();swapWeapon();});
 $('tdBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play'&&!tk){const t=takedownTarget();if(t)startTakedown(t);}});
 $('startBtn').addEventListener('click',()=>{loadLevel(curLevel);fogC.style.display='block';startGame();});
@@ -2514,7 +2542,7 @@ function update(dt){
   $('hostages').textContent=hostages.filter(h=>h.free).length+' / '+hostages.length+(hDead?'  ✕'+hDead:'');
   $('hostiles').textContent=enemies.filter(e=>e.state!=='dead').length;
   $('stance').textContent=player.crouch?'Crouch':'Stand';
-  {const pr=$('prompt');let txt='',td=false;if(!tk){if(nearHostage())txt='Hold E · Cut ties (+30 HP)';else if(takedownTarget())td=true;else if(DR&&DR.alive&&Math.hypot(DR.x-player.x,DR.z-player.z)<2.4)txt='Kick the drill \u00b7 or shoot it';else if(doorPeek()&&!nearWindow())txt='Hold G \u00b7 look under the door \u00b7 E kick';else if(nearWindow())txt='Kick to smash the window \u00b7 or shoot it';else if(nearTrunk&&(player.hp<100||player.spare<spareMax()))txt=player.sp<1.2?'Med kit and ammo restock'+(ownedWeapons().length>1?' · Q swap weapon':''):'Stand still to heal and restock';}pr.textContent=txt;pr.style.display=txt?'block':'none';$('tdBtn').style.display=td?'block':'none';$('swBtn').style.display=(nearTrunk&&!tk&&ownedWeapons().length>1)?'block':'none';$('pkBtn').style.display=((touchOn()&&(PEEK.on||doorPeek()))&&!tk)?'block':'none';}
+  {const pr=$('prompt');let txt='',td=false;if(!tk){if(nearHostage())txt='Hold E · Cut ties (+30 HP)';else if(takedownTarget())td=true;else if(DR&&DR.alive&&Math.hypot(DR.x-player.x,DR.z-player.z)<2.4)txt='Kick the drill \u00b7 or shoot it';else if(hasTool('cam')&&doorPeek()&&!nearWindow())txt='Hold G \u00b7 door camera \u00b7 E kick';else if(nearWindow())txt=hasTool('glass')?'H silent glass breaker \u00b7 or kick / shoot it':'Kick to smash the window \u00b7 or shoot it';else if(nearTrunk&&(player.hp<100||player.spare<spareMax()))txt=player.sp<1.2?'Med kit and ammo restock'+(ownedWeapons().length>1?' · Q swap weapon':''):'Stand still to heal and restock';}pr.textContent=txt;pr.style.display=txt?'block':'none';$('tdBtn').style.display=td?'block':'none';$('swBtn').style.display=(nearTrunk&&!tk&&ownedWeapons().length>1)?'block':'none';$('gbBtn').style.display=(touchOn()&&hasTool('glass')&&nearWindow()&&!tk)?'block':'none';$('mdBtn').style.display=(touchOn()&&hasTool('med')&&!player.medUsed&&player.hp<100&&!tk)?'block':'none';$('pkBtn').style.display=((touchOn()&&hasTool('cam')&&(PEEK.on||doorPeek()))&&!tk)?'block':'none';}
   $('clock').textContent=fmtT(timeLeft);$('rec').classList.toggle('low',timeLeft<60);
  }
  hostages.forEach(h=>{h.ring.position.set(h.x,.03,h.z);h.ring.scale.setScalar(1+Math.sin(time*4)*.08);h.mesh.rotation.y=-h.h;});
