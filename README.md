@@ -37,3 +37,31 @@ everything else in the game works as normal.
    `index.html?llm=http://127.0.0.1:PORT` (only addresses on this PC are allowed).
 
 On a modern CPU a reply takes about 3-5 seconds.
+
+### Suspect voices (optional, ElevenLabs)
+
+Without this, suspects talk with your browser's built-in voice. With it, each kind of suspect
+gets a real voice from the ElevenLabs voice library:
+
+| Suspect | Voice |
+|---|---|
+| Nervous first-timer | Dylan - Brash and Interesting |
+| Hothead | Adam - Brooding, Dark, Tough American |
+| Cold professional | Silas - Weathered Villain |
+| Exhausted | W. Clint Oxley |
+| Loyal to the crew | Jerry B. - New York Italian Mobster |
+
+You need an ElevenLabs account and API key. The key stays on your PC: a small helper holds it,
+and the game only talks to the helper.
+
+```powershell
+$env:ELEVENLABS_API_KEY = "your key"
+python tools\voice-server.py
+```
+
+Or keep the key in a `.env` file and run `python tools\voice-server.py --env-file path\to\.env`.
+The game talks to `http://127.0.0.1:8090` (`index.html?tts=http://127.0.0.1:PORT` for another
+port). The helper only answers the game itself, not other websites. A line takes about a
+quarter second to start and uses roughly 0.5 ElevenLabs credits per character, so a full
+conversation with one suspect is about 400 credits. If the helper is off, the game goes back to
+the browser voice.

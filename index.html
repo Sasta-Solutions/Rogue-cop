@@ -2261,14 +2261,16 @@ function updateExecEnemy(e,dt){
  (nerve meter, turn limit), so the model can't hand out free wins. If the server isn't running,
  talking just fails politely and the rest of the game is unaffected. */
 const NEG_URL=(()=>{try{const q=new URLSearchParams(location.search).get('llm');if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;}catch(e){}return 'http://127.0.0.1:8089';})();
+const TTS_URL=(()=>{try{const q=new URLSearchParams(location.search).get('tts');if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;}catch(e){}return 'http://127.0.0.1:8090';})();
+const TTS={ctl:null,el:null,downUntil:0}; // optional ElevenLabs voices; falls back to the browser voice
 const NEG={on:false,e:null,busy:false,ctl:null,arrested:0};
 const NEG_NAMES=['Vince','Tommy','Dale','Nico','Marty','Ray','Sal','Frankie','Lou','Eddie'];
 const NEG_TEMPS=[
- {tag:'Nervous first-timer',d:'a nervous first-timer in way over your head. You want out, but you are scared of the crew boss.',nerve:45},
- {tag:'Hothead',d:'a short-fused hothead who hates cops and hates being told what to do.',nerve:58},
- {tag:'Cold professional',d:'a calm career criminal who only cares about the deal: a way out, a lawyer, a lighter charge.',nerve:42},
- {tag:'Exhausted',d:'exhausted and scared. This job went wrong hours ago and part of you just wants it to end.',nerve:38},
- {tag:'Loyal to the crew',d:'fiercely loyal to the crew and suspicious that this is a police trick.',nerve:60}];
+ {tag:'Nervous first-timer',d:'a nervous first-timer in way over your head. You want out, but you are scared of the crew boss.',nerve:45,v:'kWjdIkuzqBCnHbyAOYlF'},
+ {tag:'Hothead',d:'a short-fused hothead who hates cops and hates being told what to do.',nerve:58,v:'IRHApOXLvnW57QJPQH2P'},
+ {tag:'Cold professional',d:'a calm career criminal who only cares about the deal: a way out, a lawyer, a lighter charge.',nerve:42,v:'WzVKtqQpTUUQ2JNx8YxI'},
+ {tag:'Exhausted',d:'exhausted and scared. This job went wrong hours ago and part of you just wants it to end.',nerve:38,v:'fbIG6gEosVIM95R5qOna'},
+ {tag:'Loyal to the crew',d:'fiercely loyal to the crew and suspicious that this is a police trick.',nerve:60,v:'QzTKubutNn9TjrB7Xb2Q'}]; // v = ElevenLabs voice, spoken through tools/voice-server.py
 const NEG_MOTIVE=['owe the crew boss a lot of money','were promised a big cut of the take','are protecting your younger cousin, who is also on the crew','want a lawyer before you agree to anything','are terrified of going back to prison'];
 const NEG_QUICK=['Put the gun down.','Nobody has to get hurt.','What do you want?','Let one hostage go.'];
 const NEG_ACTS=['keep_talking','release_hostage','surrender','open_fire','call_backup'];
@@ -2286,15 +2288,29 @@ function talkTarget(){
 }
 function negPick(a){return a[(Math.random()*a.length)|0];}
 function negTone(t){t=t.toLowerCase();let s=0; // officer's tone: calm and respectful lowers nerve, threats and insults raise it
- if(/\b(understand|hear you|i get it|safe|safely|lawyer|help|promise|nobody|no one|okay|ok|easy|calm|alive|family|together|trust|deal|got you|sorry|respect|listen)\b/.test(t))s-=8;
+ if(/\b(understand\w*|hear you|i get it|safe\w*|lawyer|help\w*|promis\w*|nobody|no one|okay|ok|easy|calm\w*|alive|family|together|trust\w*|deal|got you|sorry|respect\w*|listen\w*|fair\w*|my word)\b/.test(t))s-=8;
  if(/\b(kill|shoot|die|dead|idiot|stupid|loser|or else|last chance|scum|punk|coward|shut up|moron)\b/.test(t))s+=12;
  return s;}
 function negLine(cls,txt,who){const p=document.createElement('p');p.className=cls;p.textContent=txt;if(who)p.dataset.n=who;const lg=$('talkLog');lg.appendChild(p);lg.scrollTop=lg.scrollHeight;return p;}
 function negNerve(){const n=NEG.e&&NEG.e.neg;if(!n)return;const i=$('talkNerve');i.style.width=Math.round(n.nerve)+'%';i.style.background=n.nerve<35?'var(--green)':n.nerve<70?'var(--amber)':'var(--red)';}
 function negBusy(b){NEG.busy=b;$('talkIn').disabled=b;$('talkSend').disabled=b;document.querySelectorAll('#talkQuick button').forEach(x=>{x.disabled=b;});if(!b)setTimeout(()=>{if(NEG.on)$('talkIn').focus();},20);}
-function negVoice(txt){try{const ss=window.speechSynthesis;if(!ss)return;if(ss.speaking||ss.pending)ss.cancel();if(!VOICE)pickVoice();const u=new SpeechSynthesisUtterance(txt);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang;}u.pitch=.9;u.rate=1.08;ss.resume();ss.speak(u);}catch(e){}}
+function negLocalVoice(txt){try{const ss=window.speechSynthesis;if(!ss)return;if(ss.speaking||ss.pending)ss.cancel();if(!VOICE)pickVoice();const u=new SpeechSynthesisUtterance(txt);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang;}u.pitch=.9;u.rate=1.08;ss.resume();ss.speak(u);}catch(e){}}
+function ttsStop(){const c=TTS.ctl;TTS.ctl=null;try{c&&c.abort();}catch(x){}if(TTS.el){try{TTS.el.pause();URL.revokeObjectURL(TTS.el.src);}catch(x){}TTS.el=null;}try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(x){}}
+async function negVoice(txt,voice){ // each suspect type has its own ElevenLabs voice when the voice helper runs
+ ttsStop();
+ if(!voice||Date.now()<TTS.downUntil){negLocalVoice(txt);return;}
+ const ctl=new AbortController();TTS.ctl=ctl;const to=setTimeout(()=>ctl.abort(),8000);
+ try{
+  const r=await fetch(TTS_URL+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt,voice}),signal:ctl.signal});
+  if(!r.ok)throw new Error('voice helper '+r.status);
+  const b=await r.blob();clearTimeout(to);if(TTS.ctl!==ctl)return;TTS.ctl=null;
+  const a=new Audio(URL.createObjectURL(b));TTS.el=a;a.onended=()=>{if(TTS.el===a){URL.revokeObjectURL(a.src);TTS.el=null;}};a.play().catch(()=>{}); // a blocked autoplay is not a helper failure
+ }catch(e){clearTimeout(to);if(TTS.ctl!==ctl)return; // stopped on purpose: a newer line or the talk ended
+  TTS.ctl=null;if(!(e instanceof Error&&/ 4\d\d$/.test(e.message)))TTS.downUntil=Date.now()+60000; // helper off: stop asking for a minute
+  negLocalVoice(txt);}
+}
 function startTalk(e){
- if(!e.neg){const t=negPick(NEG_TEMPS);e.neg={name:negPick(NEG_NAMES),t,motive:negPick(NEG_MOTIVE),nerve:Math.min(90,t.nerve+(e.state==='alert'?15:0)+(EXEC.on?15:0)),hist:[],talks:0,freed:false};}
+ if(!e.neg){const t=negPick(NEG_TEMPS);const used=enemies.filter(o=>o.neg).map(o=>o.neg.name),free=NEG_NAMES.filter(x=>used.indexOf(x)<0);e.neg={name:negPick(free.length?free:NEG_NAMES),t,motive:negPick(NEG_MOTIVE),nerve:Math.min(90,t.nerve+(e.state==='alert'?15:0)+(EXEC.on?15:0)),hist:[],talks:0,freed:false};}
  NEG.on=true;NEG.e=e;state='talk';for(const k in keys)keys[k]=false;mouseDown=false;
  cutting=null;cutProg=0;$('cut').style.display='none';$('prompt').style.display='none';$('tdBtn').style.display='none';$('tkBtn').style.display='none';
  e.h=Math.atan2(player.z-e.z,player.x-e.x);e.walking=false;setPose(e);legs(e,0,0);
@@ -2306,7 +2322,7 @@ function startTalk(e){
 }
 function endTalk(){
  if(!NEG.on)return null;NEG.on=false;try{NEG.ctl&&NEG.ctl.abort();}catch(x){}NEG.ctl=null;NEG.busy=false;
- $('talk').hidden=true;try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(x){}
+ $('talk').hidden=true;ttsStop();
  const e=NEG.e;NEG.e=null;if(state==='talk')state='play';for(const k in keys)keys[k]=false;mouseDown=false;return e;
 }
 function walkAway(){ // leaving mid-standoff: a calm suspect stays wary, an angry one opens up
@@ -2320,7 +2336,7 @@ async function negAsk(e,txt){
  const n=e.neg,bound=hostages.filter(h=>!h.dead&&!h.free&&!h.gone).length,crew=enemies.filter(o=>o!==e&&o.state!=='dead').length;
  if(!n.sys)n.sys='You play '+n.name+', an armed suspect in a hostage standoff at '+LEVEL_INFO[curLevel].name+' in Chicago, in a cartoon-noir police video game. A police officer is trying to talk you down.\n'+
   'Private background (shapes how you act; never recite it): you are '+n.t.d+' You '+n.motive+'.\n'+
-  'React to what the officer actually says: respect, empathy and real offers calm you down; threats, insults and lies make you angrier. Do not give in easily. Only surrender or release a hostage once you have actually been convinced.\n'+
+  'React to what the officer actually says: respect, empathy and real offers calm you down; threats, insults and lies make you angrier. Do not give in easily, but if the officer stays calm and respectful turn after turn you slowly start to believe them. Only surrender or release a hostage once you have actually been convinced.\n'+
   'Talk like a real person under pressure: short, natural lines. Stay in character. Keep it PG-13: no slurs, no gore, no strong swearing. Never mention being an AI or a game.\n'+
   'Each officer message starts with a [Situation] note only you can see. Always reply by calling the respond tool exactly once.';
  n.msgs=n.msgs||[];
@@ -2347,11 +2363,11 @@ async function negSay(raw){
  try{r=await negAsk(e,txt);}
  catch(err){wait.remove();if(!NEG.on||NEG.e!==e)return;negLine('sys','No answer: the suspect AI is offline. Start the Raon server (see README), or walk away.');negBusy(false);return;}
  wait.remove();if(!NEG.on||NEG.e!==e)return;
- const say=String(r.say||'...').replace(/\s+/g,' ').trim().slice(0,240)||'...';
+ const say=String(r.say||'...').replace(/\b\d{1,3}\s*\/\s*100\b\.?/g,'').replace(/(\s*\.){4,}/g,'...').replace(/\b(bull)?shit\w*|\bfuck\w*|\bbitch\w*|\bbastard\w*/gi,'--').replace(/\s+/g,' ').trim().slice(0,240)||'...'; // no leaked game numbers, keep it PG-13
  let act=NEG_ACTS.indexOf(r.action)>=0?r.action:'keep_talking';
  if(n.pendingUser){n.msgs.push({role:'user',content:n.pendingUser},{role:'assistant',content:say});n.pendingUser=null;}
  // nerve = the suspect's reaction (model) + how the officer actually spoke (game), so calm, decent talk is always rewarded
- n.nerve+=(r.mood==='calmer'?-12:r.mood==='angrier'?10:2)+negTone(txt);
+ n.nerve+=(r.mood==='calmer'?-12:r.mood==='angrier'?8:0)+negTone(txt);
  n.nerve=Math.max(0,Math.min(100,n.nerve));n.talks++;
  // the game's rules beat the model's mood swings
  if(act==='surrender'&&n.nerve>35)act='keep_talking';
@@ -2360,7 +2376,7 @@ async function negSay(raw){
  if(n.nerve>=100)act='open_fire';
  if(n.talks>=8&&act==='keep_talking')act=n.nerve<45?'surrender':'open_fire'; // patience runs out
  n.hist.push('Officer: '+txt,n.name+': '+say);
- negLine('him',say,n.name);negVoice(say);negNerve();
+ negLine('him',say,n.name);negVoice(say,n.t.v);negNerve();
  if(act==='release_hostage'){
   let h=null,bd=1e9;for(const o of hostages){if(o.dead||o.free||o.gone)continue;const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<bd){bd=d;h=o;}}
   if(h){n.freed=true;h.free=true;startEscape(h);h.ring.material.color.setHex(0x5fe28c);h.mesh.position.y=0;
