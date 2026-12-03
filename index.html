@@ -163,6 +163,27 @@ kbd{font-family:var(--mono);font-size:11px;color:var(--fg);border:1px solid var(
 #toast{text-shadow:0 2px 10px rgba(0,0,0,.8)}
 .sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:5px;border:1px solid rgba(255,255,255,.25);vertical-align:middle}
 .tones{display:flex;gap:6px}.tone{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.tone.on{border-color:var(--green);box-shadow:0 0 0 2px rgba(95,226,140,.4)}
+/* ---------- negotiation panel (talk a suspect down) ---------- */
+#talk{position:fixed;left:50%;bottom:4%;transform:translateX(-50%);width:min(560px,94vw);z-index:40;background:var(--panel);border:1px solid var(--amber);border-radius:4px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.6);font-size:14px;color:#e8edf6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#talk[hidden]{display:none}
+#talk .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+#talk .nm{font-family:var(--display);font-weight:900;font-size:24px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+#talk .tg{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#93a1ba}
+#talk .nv{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#93a1ba;margin-bottom:8px}
+#talk .nv .bar{flex:1;height:8px;background:rgba(255,255,255,.08)}
+#talk .nv i{display:block;height:100%;width:50%;background:var(--amber);transition:width .4s,background .4s}
+#talkLog{max-height:30vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+#talkLog p{margin:0;line-height:1.35}
+#talkLog .me{color:#9fd0ff}#talkLog .me::before{content:'YOU  ';color:#5c7ba3;font-size:11px;letter-spacing:.1em}
+#talkLog .him::before{content:attr(data-n) '  ';color:var(--amber);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+#talkLog .sys{color:#93a1ba;font-size:12px;font-style:italic}
+#talk .qr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#talk button{font:inherit;font-size:12px;cursor:pointer;background:rgba(255,255,255,.06);color:#e8edf6;border:1px solid var(--line);border-radius:3px;padding:5px 9px}
+#talk button:hover{border-color:var(--amber)}#talk button:disabled{opacity:.45;cursor:default}
+#talk form{display:flex;gap:6px}
+#talkIn{flex:1;font:inherit;background:rgba(0,0,0,.35);color:#fff;border:1px solid var(--line);border-radius:3px;padding:7px 9px}
+#talk .ft{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;color:#93a1ba}
+#tkBtn{display:none;position:fixed;left:50%;top:68%;transform:translateX(-50%);pointer-events:auto;cursor:pointer;touch-action:manipulation;font-family:var(--display);font-weight:900;font-size:22px;letter-spacing:.12em;text-transform:uppercase;background:#9fd0ff;color:#101010;border:0;border-radius:3px;padding:10px 20px;box-shadow:0 6px 24px rgba(0,0,0,.55);white-space:nowrap}
 </style>
 
 <div id="stage"></div>
@@ -174,6 +195,7 @@ kbd{font-family:var(--mono);font-size:11px;color:var(--fg);border:1px solid var(
   <button id="pkBtn" type="button">Door camera<span>G</span></button>
   <button id="gbBtn" type="button">Break glass<span>H</span></button>
   <button id="mdBtn" type="button">Med kit<span>T</span></button>
+  <button id="tkBtn" type="button">Talk</button>
   <div class="col">
     <div class="chip" id="armChip" hidden><span class="lbl">Armor</span><div class="bar"><i id="armFill" style="background:var(--blue)"></i></div><b id="armNum">50</b></div>
     <div class="chip"><span class="lbl">Health</span><div class="bar"><i id="hpFill"></i></div><b id="hpNum">100</b></div>
@@ -192,7 +214,15 @@ kbd{font-family:var(--mono);font-size:11px;color:var(--fg);border:1px solid var(
 <div id="toast"></div>
 <div id="prompt"></div>
 <div id="cut"><span>CUTTING ZIP TIES</span><div class="bar"><i id="cutFill"></i></div></div>
-<div id="hint" hidden>W/S move · A/D turn · SHIFT sprint · SPACE fire · E kick door / cut ties · R reload</div>
+<div id="talk" hidden>
+  <div class="hd"><span class="nm" id="talkName">Suspect</span><span class="tg" id="talkTag"></span></div>
+  <div class="nv"><span>Nerve</span><div class="bar"><i id="talkNerve"></i></div></div>
+  <div id="talkLog" aria-live="polite"></div>
+  <div class="qr" id="talkQuick"></div>
+  <form id="talkForm" autocomplete="off"><input id="talkIn" maxlength="160" placeholder="Say something..."><button type="submit" id="talkSend">Say</button></form>
+  <div class="ft"><span>Each exchange costs 8s on the clock</span><button type="button" id="talkBye">Walk away · Esc</button></div>
+</div>
+<div id="hint" hidden>W/S move · A/D turn · SHIFT sprint · SPACE fire · E kick door / cut ties · N talk · R reload</div>
 <div id="hurt"></div>
 <div id="touch">
   <div class="stick" id="stickL" style="left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px))"><b>Move</b><i></i></div>
@@ -1081,6 +1111,7 @@ function pickWander(e){
  e.path=null;e.pt=0;e.walking=true;
 }
 function updateEnemy(e,dt){
+ if(e.arrested){setPose(e);return;} // surrendered: kneeling, out of the fight
  if(e.state==='dead'){e.fall=Math.min(1,(e.fall||0)+dt*3);e.mesh.rotation.z=-1.55*e.fall;e.mesh.position.y=.18*e.fall;return;}
  e.cool=(e.cool||0)-dt;e.stun=(e.stun||0)-dt;e.flash=(e.flash||0)-dt;if(!e.grabbed)setFlash(e.mesh,e.flash>0);
  if(e.grabbed)return;
@@ -1182,10 +1213,10 @@ function updateBullets(dt){
 
 /* ---------- game flow ---------- */
 function reset(){
- resetDrill();EN.saved=-1;EN.on=false;if(player.look!==lookKey())applySkin();else applyLoadout();hostages.forEach(h=>{h.gone=false;});tk=null;grabArm.visible=false;knife.visible=false;player.mesh.rotation.z=0;player.mesh.scale.y=1;
+ endTalk();NEG.arrested=0;resetDrill();EN.saved=-1;EN.on=false;if(player.look!==lookKey())applySkin();else applyLoadout();hostages.forEach(h=>{h.gone=false;});tk=null;grabArm.visible=false;knife.visible=false;player.mesh.rotation.z=0;player.mesh.scale.y=1;
  const sp=L.spawn;
  Object.assign(player,{crouch:false,cr:0,noiseLvl:0,stepT:0,stairCd:0,x:sp.x,z:sp.z,h:sp.h,hp:100,ammo:wpn().mag,mag:wpn().mag,armor:GEAR.armor>0?GEAR.armor:0,reload:0,cool:0,sp:0,vx:0,vz:0,push:0});
- enemies.forEach((e,i)=>{const d=L.enemyDefs[i];Object.assign(e,{x:d[0],z:d[1],h:d[2],hp:100,state:'idle',walking:false,wait:Math.random()*2+.5,chat:0,visit:null,shout:0,susT:0,look:0,arrived:false,joinT:0,faceT:0,iconT:0,burst:0,exec:false,fight:false,guard:false,dodgeT:0,cool:0,stun:0,flash:0,fall:0,path:null,target:null,lost:0,react:0});e.mesh.rotation.z=0;e.mesh.rotation.x=0;e.grabbed=false;e.found=false;setState(e,'idle');setFlash(e.mesh,false);setPose(e);});
+ enemies.forEach((e,i)=>{const d=L.enemyDefs[i];Object.assign(e,{x:d[0],z:d[1],h:d[2],hp:100,state:'idle',walking:false,wait:Math.random()*2+.5,chat:0,visit:null,shout:0,susT:0,look:0,arrived:false,joinT:0,faceT:0,iconT:0,burst:0,exec:false,fight:false,guard:false,dodgeT:0,cool:0,stun:0,flash:0,fall:0,path:null,target:null,lost:0,react:0,arrested:false,noTalk:false,neg:null});e.mesh.rotation.z=0;e.mesh.rotation.x=0;e.mesh.scale.y=1;e.grabbed=false;e.found=false;setState(e,'idle');setFlash(e.mesh,false);setPose(e);});
  hostages.forEach((h,i)=>{const d=L.hostageDefs[i];h.free=false;h.x=d[0];h.z=d[1];h.ring.material.color.setHex(0xffbf3c);setPose(h);h.mesh.position.y=-.12;});
  bullets.forEach(b=>scene.remove(b.m));bullets.length=0;resetDoors();killed=0;playTime=0;cutting=null;cutProg=0;timeLeft=L.timeLimit;
  player.spare=spareMax();player.wstock={};player.medUsed=false;PEEK.on=false;PEEK.dx=0;PEEK.dz=0;peekTouch=false;resetHostages();resetCops();pickFightEnemies();
@@ -2222,6 +2253,135 @@ function updateExecEnemy(e,dt){
  legs(e,v,dt);setPose(e);
 }
 
+/* ---------- negotiation: talk a suspect down ----------
+ Press N near a suspect you can see. The game pauses while you talk; every exchange costs 8s
+ on the mission clock. The suspect is played by a small local AI model (Raon-1 nano running in
+ llama-server on this PC, http://127.0.0.1:8089; override with ?llm=http://localhost:PORT).
+ The model answers through one tool, respond{say, action, mood}. The GAME enforces the rules
+ (nerve meter, turn limit), so the model can't hand out free wins. If the server isn't running,
+ talking just fails politely and the rest of the game is unaffected. */
+const NEG_URL=(()=>{try{const q=new URLSearchParams(location.search).get('llm');if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;}catch(e){}return 'http://127.0.0.1:8089';})();
+const NEG={on:false,e:null,busy:false,ctl:null,arrested:0};
+const NEG_NAMES=['Vince','Tommy','Dale','Nico','Marty','Ray','Sal','Frankie','Lou','Eddie'];
+const NEG_TEMPS=[
+ {tag:'Nervous first-timer',d:'a nervous first-timer in way over your head. You want out, but you are scared of the crew boss.',nerve:45},
+ {tag:'Hothead',d:'a short-fused hothead who hates cops and hates being told what to do.',nerve:58},
+ {tag:'Cold professional',d:'a calm career criminal who only cares about the deal: a way out, a lawyer, a lighter charge.',nerve:42},
+ {tag:'Exhausted',d:'exhausted and scared. This job went wrong hours ago and part of you just wants it to end.',nerve:38},
+ {tag:'Loyal to the crew',d:'fiercely loyal to the crew and suspicious that this is a police trick.',nerve:60}];
+const NEG_MOTIVE=['owe the crew boss a lot of money','were promised a big cut of the take','are protecting your younger cousin, who is also on the crew','want a lawyer before you agree to anything','are terrified of going back to prison'];
+const NEG_QUICK=['Put the gun down.','Nobody has to get hurt.','What do you want?','Let one hostage go.'];
+const NEG_ACTS=['keep_talking','release_hostage','surrender','open_fire','call_backup'];
+const NEG_TOOL={type:'function',function:{name:'respond',description:'Say your line to the officer and choose what you do now.',parameters:{type:'object',properties:{
+ say:{type:'string',description:'What you say out loud. One or two short sentences, in character.'},
+ action:{type:'string',enum:NEG_ACTS,description:'keep_talking = stay in the standoff; release_hostage = let one hostage go as good faith; surrender = drop your weapon and give up; open_fire = shoot at the officer; call_backup = yell for the rest of the crew.'},
+ mood:{type:'string',enum:['calmer','same','angrier'],description:"How the officer's last words made you feel."}},required:['say','action','mood']}}};
+function talkTarget(){
+ if(tk||NEG.on)return null;let best=null,bd=8;
+ for(const e of enemies){if(e.state==='dead'||e.grabbed||e.noTalk)continue;
+  const dx=e.x-player.x,dz=e.z-player.z,d=Math.hypot(dx,dz);if(d>bd||flr(e.z)!==flr(player.z))continue;
+  if(Math.abs(angDiff(Math.atan2(dz,dx),player.h))>.9||!los(player.x,player.z,e.x,e.z)||!canSee(e.x,e.z))continue;
+  best=e;bd=d;}
+ return best;
+}
+function negPick(a){return a[(Math.random()*a.length)|0];}
+function negTone(t){t=t.toLowerCase();let s=0; // officer's tone: calm and respectful lowers nerve, threats and insults raise it
+ if(/\b(understand|hear you|i get it|safe|safely|lawyer|help|promise|nobody|no one|okay|ok|easy|calm|alive|family|together|trust|deal|got you|sorry|respect|listen)\b/.test(t))s-=8;
+ if(/\b(kill|shoot|die|dead|idiot|stupid|loser|or else|last chance|scum|punk|coward|shut up|moron)\b/.test(t))s+=12;
+ return s;}
+function negLine(cls,txt,who){const p=document.createElement('p');p.className=cls;p.textContent=txt;if(who)p.dataset.n=who;const lg=$('talkLog');lg.appendChild(p);lg.scrollTop=lg.scrollHeight;return p;}
+function negNerve(){const n=NEG.e&&NEG.e.neg;if(!n)return;const i=$('talkNerve');i.style.width=Math.round(n.nerve)+'%';i.style.background=n.nerve<35?'var(--green)':n.nerve<70?'var(--amber)':'var(--red)';}
+function negBusy(b){NEG.busy=b;$('talkIn').disabled=b;$('talkSend').disabled=b;document.querySelectorAll('#talkQuick button').forEach(x=>{x.disabled=b;});if(!b)setTimeout(()=>{if(NEG.on)$('talkIn').focus();},20);}
+function negVoice(txt){try{const ss=window.speechSynthesis;if(!ss)return;if(ss.speaking||ss.pending)ss.cancel();if(!VOICE)pickVoice();const u=new SpeechSynthesisUtterance(txt);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang;}u.pitch=.9;u.rate=1.08;ss.resume();ss.speak(u);}catch(e){}}
+function startTalk(e){
+ if(!e.neg){const t=negPick(NEG_TEMPS);e.neg={name:negPick(NEG_NAMES),t,motive:negPick(NEG_MOTIVE),nerve:Math.min(90,t.nerve+(e.state==='alert'?15:0)+(EXEC.on?15:0)),hist:[],talks:0,freed:false};}
+ NEG.on=true;NEG.e=e;state='talk';for(const k in keys)keys[k]=false;mouseDown=false;
+ cutting=null;cutProg=0;$('cut').style.display='none';$('prompt').style.display='none';$('tdBtn').style.display='none';$('tkBtn').style.display='none';
+ e.h=Math.atan2(player.z-e.z,player.x-e.x);e.walking=false;setPose(e);legs(e,0,0);
+ $('talkName').textContent=e.neg.name;$('talkTag').textContent=e.neg.t.tag;$('talkLog').innerHTML='';negNerve();
+ const qr=$('talkQuick');qr.innerHTML='';NEG_QUICK.forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.addEventListener('click',()=>negSay(q));qr.appendChild(b);});
+ if(e.neg.hist.length){negLine('sys','You pick the conversation back up.');e.neg.hist.slice(-4).forEach(h=>{const me=h.startsWith('Officer: ');negLine(me?'me':'him',h.slice(h.indexOf(': ')+2),me?null:e.neg.name);});}
+ else negLine('sys',e.neg.name+' freezes and turns toward you, weapon up. You call out before anyone fires.');
+ $('talk').hidden=false;negBusy(false);
+}
+function endTalk(){
+ if(!NEG.on)return null;NEG.on=false;try{NEG.ctl&&NEG.ctl.abort();}catch(x){}NEG.ctl=null;NEG.busy=false;
+ $('talk').hidden=true;try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(x){}
+ const e=NEG.e;NEG.e=null;if(state==='talk')state='play';for(const k in keys)keys[k]=false;mouseDown=false;return e;
+}
+function walkAway(){ // leaving mid-standoff: a calm suspect stays wary, an angry one opens up
+ const e=endTalk();if(!e||e.state==='dead')return;
+ if(e.neg.nerve>=60)goCombat(e,player.x,player.z);else goSus(e,player.x,player.z);
+}
+async function negAsk(e,txt){
+ // Prompt layout is cache-friendly: a fixed system prompt, then the real back-and-forth, and the
+ // changing numbers (clock, nerve) only in the newest message. The server then reuses everything
+ // it already read and only processes the new turn.
+ const n=e.neg,bound=hostages.filter(h=>!h.dead&&!h.free&&!h.gone).length,crew=enemies.filter(o=>o!==e&&o.state!=='dead').length;
+ if(!n.sys)n.sys='You play '+n.name+', an armed suspect in a hostage standoff at '+LEVEL_INFO[curLevel].name+' in Chicago, in a cartoon-noir police video game. A police officer is trying to talk you down.\n'+
+  'Private background (shapes how you act; never recite it): you are '+n.t.d+' You '+n.motive+'.\n'+
+  'React to what the officer actually says: respect, empathy and real offers calm you down; threats, insults and lies make you angrier. Do not give in easily. Only surrender or release a hostage once you have actually been convinced.\n'+
+  'Talk like a real person under pressure: short, natural lines. Stay in character. Keep it PG-13: no slurs, no gore, no strong swearing. Never mention being an AI or a game.\n'+
+  'Each officer message starts with a [Situation] note only you can see. Always reply by calling the respond tool exactly once.';
+ n.msgs=n.msgs||[];
+ const user='[Situation: '+bound+' hostage(s) still tied up; '+crew+' of your crew still standing; '+fmtT(timeLeft)+' left before the boss orders the hostages killed'+(EXEC.on?'; the execution order is ALREADY in effect':'')+(e.hp<100?'; you are wounded':'')+'. Your nerve: '+Math.round(n.nerve)+'/100 (100 = you snap and open fire; under 35 = ready to give up).]\nOfficer: '+txt;
+ const msgs=[{role:'system',content:n.sys}].concat(n.msgs.slice(-12),[{role:'user',content:user}]);
+ const ctl=new AbortController();NEG.ctl=ctl;const to=setTimeout(()=>ctl.abort(),45000);
+ try{
+  const res=await fetch(NEG_URL+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+   body:JSON.stringify({model:'Raon-1-nano',messages:msgs,tools:[NEG_TOOL],tool_choice:'required',temperature:.8,max_tokens:220,cache_prompt:true,chat_template_kwargs:{enable_thinking:false}})});
+  n.pendingUser=user;
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const j=await res.json(),m=(j.choices&&j.choices[0]&&j.choices[0].message)||{};
+  let a=null;try{const tc=m.tool_calls&&m.tool_calls[0];if(tc)a=JSON.parse(tc.function.arguments);}catch(x){}
+  return a||{say:String(m.content||'...'),action:'keep_talking',mood:'same'};
+ }finally{clearTimeout(to);if(NEG.ctl===ctl)NEG.ctl=null;}
+}
+async function negSay(raw){
+ const txt=String(raw||'').replace(/\s+/g,' ').trim().slice(0,160);
+ if(!NEG.on||NEG.busy||!txt)return;
+ const e=NEG.e,n=e.neg;negBusy(true);$('talkIn').value='';negLine('me',txt);
+ timeLeft=Math.max(1,timeLeft-8);$('clock').textContent=fmtT(timeLeft);
+ const wait=negLine('sys',n.name+' is thinking...');
+ let r;
+ try{r=await negAsk(e,txt);}
+ catch(err){wait.remove();if(!NEG.on||NEG.e!==e)return;negLine('sys','No answer: the suspect AI is offline. Start the Raon server (see README), or walk away.');negBusy(false);return;}
+ wait.remove();if(!NEG.on||NEG.e!==e)return;
+ const say=String(r.say||'...').replace(/\s+/g,' ').trim().slice(0,240)||'...';
+ let act=NEG_ACTS.indexOf(r.action)>=0?r.action:'keep_talking';
+ if(n.pendingUser){n.msgs.push({role:'user',content:n.pendingUser},{role:'assistant',content:say});n.pendingUser=null;}
+ // nerve = the suspect's reaction (model) + how the officer actually spoke (game), so calm, decent talk is always rewarded
+ n.nerve+=(r.mood==='calmer'?-12:r.mood==='angrier'?10:2)+negTone(txt);
+ n.nerve=Math.max(0,Math.min(100,n.nerve));n.talks++;
+ // the game's rules beat the model's mood swings
+ if(act==='surrender'&&n.nerve>35)act='keep_talking';
+ if(act==='release_hostage'&&(n.nerve>60||n.freed))act='keep_talking';
+ if(act==='open_fire'&&n.nerve<60)act='keep_talking';
+ if(n.nerve>=100)act='open_fire';
+ if(n.talks>=8&&act==='keep_talking')act=n.nerve<45?'surrender':'open_fire'; // patience runs out
+ n.hist.push('Officer: '+txt,n.name+': '+say);
+ negLine('him',say,n.name);negVoice(say);negNerve();
+ if(act==='release_hostage'){
+  let h=null,bd=1e9;for(const o of hostages){if(o.dead||o.free||o.gone)continue;const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<bd){bd=d;h=o;}}
+  if(h){n.freed=true;h.free=true;startEscape(h);h.ring.material.color.setHex(0x5fe28c);h.mesh.position.y=0;
+   const k=hostages.filter(x=>x.free).length;negLine('sys',n.name+' waves a hostage out. They run for the exit.');toast('Hostage released '+k+'/'+hostages.length,'#5fe28c');}
+  negBusy(false);
+ }else if(act==='surrender'){
+  negLine('sys',n.name+' drops the weapon and kneels with hands on head.');
+  setTimeout(()=>{if(NEG.e!==e)return;endTalk();e.arrested=true;e.exec=false;e.state='dead';e.mesh.scale.y=.62;e.mesh.rotation.z=0;setFlash(e.mesh,false);killed++;NEG.arrested++;toast('Suspect surrendered','#5fe28c');},1600);
+ }else if(act==='open_fire'){
+  e.noTalk=true;negLine('sys',n.name+' raises the weapon!');
+  setTimeout(()=>{if(NEG.e!==e)return;endTalk();goCombat(e,player.x,player.z);e.react=.15;},900);
+ }else if(act==='call_backup'){
+  negLine('sys',n.name+' yells for the rest of the crew!');n.nerve=Math.min(100,n.nerve+5);negNerve();
+  for(const o of enemies){if(o===e||o.state==='dead'||o.state==='alert'||flr(o.z)!==flr(e.z))continue;if(Math.hypot(o.x-e.x,o.z-e.z)<22)goSus(o,e.x,e.z);}
+  negBusy(false);
+ }else negBusy(false);
+}
+$('talkForm').addEventListener('submit',ev=>{ev.preventDefault();negSay($('talkIn').value);});
+$('talkBye').addEventListener('click',walkAway);
+$('tkBtn').addEventListener('pointerdown',ev=>{ev.preventDefault();if(state==='play'&&!tk){const t=talkTarget();if(t)startTalk(t);}});
+
 /* ---------- swap weapons at the cruiser ---------- */
 function ownedWeapons(){return ['pistol','smg','shotgun'].filter(id=>id==='pistol'||GEAR.own[id]);}
 function swapWeapon(){
@@ -2423,7 +2583,7 @@ $('shopBack').addEventListener('click',()=>{$('shop').hidden=true;showBoard();})
 $('backBtn').addEventListener('click',()=>{$('menuBox').hidden=true;$('lobbyBox').hidden=false;$('screen').classList.add('lobby');});
 $('gear').addEventListener('click',()=>{if(state==='play')openSettings('game');});
 $('doneBtn').addEventListener('click',closeSettings);
-window.addEventListener('keydown',e=>{if(e.code==='Escape'){if(state==='play')openSettings('game');else if(state==='paused')closeSettings();}});
+window.addEventListener('keydown',e=>{if(e.code==='Escape'){if(state==='talk'){walkAway();return;}if(state==='play')openSettings('game');else if(state==='paused')closeSettings();}});
 let mouseX=0,mouseY=0,mouseActive=false;
 window.addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY;mouseActive=true;});
 const ray=new THREE.Raycaster(),_ndc=new THREE.Vector2();
@@ -2442,10 +2602,12 @@ function onPress(code){
  if(code==='KeyH')useGlassBreaker();
  if(code==='KeyT')useMedKit();
  if(tk)return;
+ if(code==='KeyN'){const t=talkTarget();if(t){startTalk(t);return;}}
  if(code==='KeyC'){player.crouch=!player.crouch;toast(player.crouch?'Crouching':'Standing','#93a1ba');}
  if(code==='KeyE'){const h=nearHostage();if(h){cutting=h;cutProg=0;}else{const tt=takedownTarget();if(tt)startTakedown(tt);else kick();}}
 }
-window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();setKey(e.code,true);if(e.code==='KeyF')setKey('KeyE',true);});
+window.addEventListener('keydown',e=>{if(state==='talk')return; // typing in the talk box must not move the officer
+ if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();setKey(e.code,true);if(e.code==='KeyF')setKey('KeyE',true);});
 window.addEventListener('keyup',e=>{setKey(e.code,false);if(e.code==='KeyF')setKey('KeyE',false);});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseDown=false;});
 $('stage').addEventListener('mousedown',e=>{if(e.button===0)mouseDown=true;});
@@ -2542,12 +2704,12 @@ function update(dt){
   $('hostages').textContent=hostages.filter(h=>h.free).length+' / '+hostages.length+(hDead?'  ✕'+hDead:'');
   $('hostiles').textContent=enemies.filter(e=>e.state!=='dead').length;
   $('stance').textContent=player.crouch?'Crouch':'Stand';
-  {const pr=$('prompt');let txt='',td=false;if(!tk){if(nearHostage())txt='Hold E · Cut ties (+30 HP)';else if(takedownTarget())td=true;else if(DR&&DR.alive&&Math.hypot(DR.x-player.x,DR.z-player.z)<2.4)txt='Kick the drill \u00b7 or shoot it';else if(hasTool('cam')&&doorPeek()&&!nearWindow())txt='Hold G \u00b7 door camera \u00b7 E kick';else if(nearWindow())txt=hasTool('glass')?'H silent glass breaker \u00b7 or kick / shoot it':'Kick to smash the window \u00b7 or shoot it';else if(nearTrunk&&(player.hp<100||player.spare<spareMax()))txt=player.sp<1.2?'Med kit and ammo restock'+(ownedWeapons().length>1?' · Q swap weapon':''):'Stand still to heal and restock';}pr.textContent=txt;pr.style.display=txt?'block':'none';$('tdBtn').style.display=td?'block':'none';$('swBtn').style.display=(nearTrunk&&!tk&&ownedWeapons().length>1)?'block':'none';$('gbBtn').style.display=(touchOn()&&hasTool('glass')&&nearWindow()&&!tk)?'block':'none';$('mdBtn').style.display=(touchOn()&&hasTool('med')&&!player.medUsed&&player.hp<100&&!tk)?'block':'none';$('pkBtn').style.display=((touchOn()&&hasTool('cam')&&(PEEK.on||doorPeek()))&&!tk)?'block':'none';}
+  {const pr=$('prompt');let txt='',td=false;if(!tk){if(nearHostage())txt='Hold E · Cut ties (+30 HP)';else if(takedownTarget())td=true;else if(talkTarget())txt='N · Talk to suspect';else if(DR&&DR.alive&&Math.hypot(DR.x-player.x,DR.z-player.z)<2.4)txt='Kick the drill \u00b7 or shoot it';else if(hasTool('cam')&&doorPeek()&&!nearWindow())txt='Hold G \u00b7 door camera \u00b7 E kick';else if(nearWindow())txt=hasTool('glass')?'H silent glass breaker \u00b7 or kick / shoot it':'Kick to smash the window \u00b7 or shoot it';else if(nearTrunk&&(player.hp<100||player.spare<spareMax()))txt=player.sp<1.2?'Med kit and ammo restock'+(ownedWeapons().length>1?' · Q swap weapon':''):'Stand still to heal and restock';}pr.textContent=txt;pr.style.display=txt?'block':'none';$('tdBtn').style.display=td?'block':'none';$('tkBtn').style.display=(touchOn()&&txt==='N · Talk to suspect')?'block':'none';$('swBtn').style.display=(nearTrunk&&!tk&&ownedWeapons().length>1)?'block':'none';$('gbBtn').style.display=(touchOn()&&hasTool('glass')&&nearWindow()&&!tk)?'block':'none';$('mdBtn').style.display=(touchOn()&&hasTool('med')&&!player.medUsed&&player.hp<100&&!tk)?'block':'none';$('pkBtn').style.display=((touchOn()&&hasTool('cam')&&(PEEK.on||doorPeek()))&&!tk)?'block':'none';}
   $('clock').textContent=fmtT(timeLeft);$('rec').classList.toggle('low',timeLeft<60);
  }
  hostages.forEach(h=>{h.ring.position.set(h.x,.03,h.z);h.ring.scale.setScalar(1+Math.sin(time*4)*.08);h.mesh.rotation.y=-h.h;});
  enemies.forEach(e=>{if(state!=='play')return;e.mesh.visible=canSee(e.x,e.z);});
- hostages.forEach(h=>{const v=h.gone?false:(state!=='play'||canSee(h.x,h.z));h.mesh.visible=v;h.ring.visible=v&&!h.dead;});
+ hostages.forEach(h=>{const v=h.gone?false:((state!=='play'&&state!=='talk')||canSee(h.x,h.z));h.mesh.visible=v;h.ring.visible=v&&!h.dead;});
  {const ft=((state==='ending'||state==='cine')&&EN.focus)?EN.focus:player,po=PEEK.on?1.8:0;cam.x+=(ft.x+PEEK.dx*po-cam.x)*Math.min(1,dt*6);cam.z+=(ft.z+PEEK.dz*po-cam.z)*Math.min(1,dt*6);}
  updateLaser();updateFlash(dt);
  shake=Math.max(0,shake-dt*1.2);const sx=(Math.random()-.5)*shake,sz=(Math.random()-.5)*shake;
@@ -2568,6 +2730,5 @@ function applyLevelUI(){
  $('mapOpts').innerHTML=Object.keys(LEVELS).map(id=>{const c=LEVEL_INFO[id];return '<button type="button" class="opt" role="radio" aria-checked="'+(id===curLevel)+'" data-m="'+id+'"><span class="nm">'+c.name+' <small>'+c.tag+'</small></span><span class="ds">'+c.desc+'</span></button>';}).join('');
  document.querySelectorAll('#mapOpts .opt').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.m===curLevel)return;curLevel=b.dataset.m;try{localStorage.setItem('hotEntryLevel',curLevel);}catch(e){}loadLevel(curLevel);applyLevelUI();}));
 }
-applyScheme();applyLevelUI();loadLevel(curLevel);update(0.016);buildLobby();resize();showLobby();requestAnimationFrame(frame);
-})();
+applyScheme();applyLevelUI();loadLevel(curLevel);update(0.016);buildLobby();resize();showLobby();requestAnimationFrame(frame);})();
 </script>
