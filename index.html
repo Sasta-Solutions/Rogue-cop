@@ -2969,6 +2969,35 @@ const NG_PROFILES=[
    release:'Alright. One walks. That\'s my good faith. Now show me yours.',
    surrender:'Alright. I\'m done. Gun\'s on the floor. I\'m walking out. Keep Joey out of it.',fire:'You played me. Now it gets ugly!'}}
 ];
+// Concrete demand details are shared by the AI and scripted fallback.
+const NG_DEMAND_DETAILS={
+ Ray:{kind:'A plain four-door car, enough room for me and the bags. Nothing flashy.',capacity:'Just me and the bags. I need room, not a sports car.',where:'Out front, where I can see it from the bank.',when:'Soon. Tell me how long you actually need.',condition:'Keep your people back. I want to see the car before anybody moves.'},
+ Danny:{kind:'Forty thousand dollars in cash. Not a check, not a bank transfer.',capacity:'Forty thousand. That is the amount I owe.',where:'At the front door, where I can see it.',when:'I need the cash here as soon as you can get it.',condition:'Do not send anyone rushing in with it. Talk me through what you are doing.'},
+ Walt:{kind:'A local TV reporter with a camera. Someone who will let me tell the whole story.',capacity:'One reporter and a camera operator. I want the city to hear me.',where:'Outside the bank. They can hear me over this phone.',when:'While I am still here to tell them what happened.',condition:'Let me finish my story. Do not turn me into a sound bite.'},
+ Marco:{kind:'A civilian helicopter. Room for me, two others, and five bags of cash.',capacity:'Me and two others, plus five bags of cash. And a pilot to fly it.',where:'On the roof of the bank. I want a clear way to get to it.',when:'Thirty minutes. You heard me the first time.',condition:'No cops riding along. Keep your people back while we get aboard.'}
+};
+function ngQuestion(txt){
+ const t=String(txt).toLowerCase();
+ return /\?/.test(t)||/^(what|which|how|where|when|who|why|is |are |do |does |can |could |would |will )/.test(t)||
+  /\b(tell me|explain|clarify|mean by|what kind|what type|how many|how much|how big|how soon|where exactly)\b/.test(t);
+}
+function ngDemandReply(txt){
+ if(!ngQuestion(txt))return null;
+ const t=String(txt).toLowerCase(),p=NG.p,d=NG_DEMAND_DETAILS[p.first];
+ if(!d)return null;
+ if(/\b(hostages?|hurt|injured|wounded|children|kids?|weapons?|gun|name|daughter|wife|mom|mother|brother|joey|lily|ellen)\b/.test(t))return null;
+ if(/\b(helicopter|chopper|aircraft|car|vehicle|van|money|cash|dollars|reporter|camera)\b/.test(t)){
+  const topic=p.first==='Marco'?/\b(helicopter|chopper|aircraft)\b/:p.first==='Ray'?/\b(car|vehicle|van)\b/:p.first==='Danny'?/\b(money|cash|dollars)\b/:/\b(reporter|camera)\b/;
+  if(!topic.test(t))return null;
+ }
+ const contextual=/\b(that|it|one|you want|you need|enough|big|seats?|passengers?|people|bags?|fit|capacity|land|roof|out front|when|how soon|how long|what time|what kind|what type|which type|which model|be specific|what do you mean|conditions?|requirements?)\b/;
+ if(!contextual.test(t)&&!/\b(helicopter|chopper|aircraft|car|vehicle|money|cash|dollars|reporter|camera)\b/.test(t))return null;
+ if(/\b(how many|how much|how big|seats?|passengers?|fit|capacity|room|bags?)\b/.test(t))return d.capacity;
+ if(/\b(where|land|roof|out front|deliver)\b/.test(t))return d.where;
+ if(/\b(when|how soon|how long|what time|deadline)\b/.test(t))return d.when;
+ if(/\b(conditions?|requirements?|anything else|what else)\b/.test(t))return d.condition;
+ return d.kind;
+}
 const NG_CALM=['I\'m not going anywhere, {f}. I\'m listening.','Take a breath, {f}. Nobody gets hurt tonight.','I hear you. You\'ve had a really bad day.','You\'re in charge in there. I just want everyone safe, you too.','I\'m not here to trick you. I\'m here to help.'];
 const NG_DEAL=['Send one person out and I\'ll get you food and water.','Let one of them go, {f}. Show me good faith.','Let someone walk out and I\'ll get you a lawyer on the phone.'];
 const NG_PROM=/\b(i('ll| will| can| promise| am going to|'m going to| could)|we('ll| will| can|'re going to| are going to)|you('ll| will) (get|have)|let me (get|bring))\b/;
@@ -2985,8 +3014,8 @@ const NG_ITEMS=[
  {k:/\b(protect (her|your mom|your mother|your family)|keep (her|your mom|your mother) safe|protection)\b/,label:'protection for his family',ok:'Patrol cars are posted at his family\'s door.'},
  {k:/\b(joey (goes|walks|home)|keep joey out|joey walks)\b/,label:'Joey walks',ok:'The DA agrees: Joey goes home tonight if this ends quietly.'}];
 const NG_OUT=/\b(surrender|give (it|yourself) up|put (it|the gun|the weapon|your gun|your weapon|the gun) down|come out|walk out|coming out|drop (it|the gun|the weapon)|end this|lay it down)\b/;
-const NG_REL=/\b(let (one|someone|somebody|them|her|him|a hostage|the hostages?|people|one of them) (go|out|walk)|send (one|someone|somebody|a hostage|them|one of them) out|release|someone walk out)\b/;
-const NG={on:false,p:null,ai:null,busy:false,ctl:null,trust:0,tension:0,time:600,turn:0,out:0,total:3,lastRel:-9,secret:false,secretT:0,proms:[],msgs:[],used:{},intel:0,res:null,last:null,lastKind:null,streak:0,said:{}};
+const NG_REL=/\b(let (one(?: hostage)?|someone|somebody|them|her|him|a hostage|the hostages?|people|one of them) (go|out|walk)|send (one(?: hostage)?|someone|somebody|a hostage|them|one of them) out|release|someone walk out)\b/;
+const NG={on:false,p:null,ai:null,busy:false,ctl:null,trust:0,tension:0,time:600,turn:0,out:0,total:3,lastRel:-9,secret:false,secretT:0,proms:[],msgs:[],used:{},intel:0,res:null,last:null,lastKind:null,streak:0,said:{},aiRetryAt:0};
 const NG_TOOL={type:'function',function:{name:'respond',description:'Say your next line on the phone and choose what you do.',parameters:{type:'object',properties:{
  say:{type:'string',description:'Only the words you say out loud on the phone: one or two short sentences. No action names, no stage directions.'},
  action:{type:'string',enum:['keep_talking','release_hostage','surrender','open_fire'],description:'keep_talking = stay on the phone; release_hostage = let one hostage walk out; surrender = put the weapon down and come out; open_fire = start shooting.'},
@@ -3044,7 +3073,7 @@ function ngRingStart(){ngAC();ngPane('ngRing');ngFx();NGA.ring=true;ngRingLoop()
 function ngRingLoop(){if(!NGA.ring)return;ngSfx('ring',.75);NGA.ringT=setTimeout(ngRingLoop,4200);}
 function ngStart(){
  const p=NG.p;introPrime();NGA.ring=false;clearTimeout(NGA.ringT);ngSfxStop('ring');ngSfx('pickup',.9);ngBeds(true);NG.callT0=performance.now();
- Object.assign(NG,{on:true,busy:false,trust:15,tension:p.tension,time:600,turn:0,out:0,lastRel:-9,secret:false,secretT:0,proms:[],msgs:[],used:{},intel:0,res:null,last:null,lastKind:null,streak:0,said:{}});
+ Object.assign(NG,{on:true,busy:false,trust:15,tension:p.tension,time:600,turn:0,out:0,lastRel:-9,secret:false,secretT:0,proms:[],msgs:[],used:{},intel:0,res:null,last:null,lastKind:null,streak:0,said:{},aiRetryAt:0});
  ngPane('ngTalk');$('ngFace').innerHTML=NG_SILH;$('ngName').textContent=p.name;$('ngTag').textContent=p.tag+' · wants '+p.demand;
  $('ngLog').innerHTML='';$('ngIntel').hidden=true;$('ngIn').value='';
  ngHostages();ngClock();ngMeters(0,0);ngPromsUI();
@@ -3069,13 +3098,16 @@ async function ngAskAI(txt,flags){
  const p=NG.p;
  const sys='You play '+p.name+', an armed man holding hostages inside First Mutual Bank in Chicago, in a cartoon-noir police video game. A police negotiator is talking to you on the phone.\n'+
   'Who you are: '+p.d+'\nYour demand: '+p.demand+'.\n'+
+  'Concrete demand details (keep these consistent across the call): '+JSON.stringify(NG_DEMAND_DETAILS[p.first]||{})+'\n'+
+  'Answer the CURRENT question directly before reacting emotionally. If asked what kind, how many, where, when, or why, give the requested detail. A practical clarification is not a lie or a trick. Never substitute a stock suspicion line for an answer. When a detail is not fixed, invent a small plausible detail and keep it consistent with the transcript; do not invent extra hostages or change the known people, money or bags. If you genuinely do not know, say so in character.\n'+
   'Your secret (never say it first; only open up about it when the negotiator brings it up): '+p.secret+'\n'+
   'You already shouted at the start: "'+p.L.open+'"\n'+
   'React to what the negotiator actually says: respect, empathy and real offers calm you down; threats, insults and lies make you angrier. '+
   'Talk like a real person under pressure: one or two short sentences. Stay in character. Keep it PG-13: no slurs, no gore, no strong swearing. Never mention being an AI or a game, and never say numbers about trust or tension.\n'+
   'Each negotiator message starts with a [Situation] note only you can see. Follow it. Always reply by calling the respond tool exactly once.';
- const user=ngSituation(flags)+'\nNegotiator: '+txt;
- const msgs=[{role:'system',content:sys}].concat(NG.msgs.slice(-12),[{role:'user',content:user}]);
+ const detail=ngDemandReply(txt);
+ const user=ngSituation(flags)+(detail?'\n[Answer this question using these demand details: '+detail+']':'')+'\nNegotiator: '+txt;
+ const msgs=[{role:'system',content:sys},{role:'assistant',content:p.L.open}].concat(NG.msgs.slice(-12),[{role:'user',content:user}]);
  const ctl=new AbortController();NG.ctl=ctl;const to=setTimeout(()=>ctl.abort(),45000);
  try{
   const res=await fetch(NEG_URL+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
@@ -3086,10 +3118,11 @@ async function ngAskAI(txt,flags){
   a=a||{say:String(m.content||'...'),action:'keep_talking',mood:'same'};a.user=user;return a;
  }finally{clearTimeout(to);if(NG.ctl===ctl)NG.ctl=null;}
 }
-function ngScript(tone,flags){
+function ngScript(tone,flags,txt){
  const mood=flags.broken||tone>0?'angrier':flags.secretNow||flags.kept||(tone<0&&!flags.stale)?'calmer':'same';
- let say;
- if(flags.broken)say=flags.broken===NG.p.dl?NG.p.L.broken:'You said I would get '+flags.broken+'. Where is it? You lied to me!';
+ let say;const detail=ngDemandReply(txt);
+ if(detail)say=detail;
+ else if(flags.broken)say=flags.broken===NG.p.dl?NG.p.L.broken:'You said I would get '+flags.broken+'. Where is it? You lied to me!';
  else if(flags.stale&&!flags.secretNow&&!flags.kept)say=negPick(['You keep saying the same thing.','Yeah, yeah. I heard you the first time.','That sounds like something out of a cop manual.']);
  else if(flags.secretNow)say=NG.p.L.secret;
  else{const t=NG.tension+(mood==='calmer'?-10:mood==='angrier'?10:0);say=ngPickLine(t>=65?'hi':t<=38?'lo':'mid');}
@@ -3118,11 +3151,11 @@ async function ngSay(raw,kind){
  NG.trust=ngClamp(NG.trust);NG.tension=ngClamp(NG.tension);ngPromsUI();
  $('ngLine').className='wait';$('ngLine').textContent=p.first+' is thinking...';
  let r=null;
- if(NG.ai){try{r=await ngAskAI(txt,flags);}catch(err){if(!NG.on)return;NG.ai=false;ngLog('sys','The suspect AI stopped answering. Scripted lines from here.');}}
+ if(!NG.ai&&Date.now()>=NG.aiRetryAt){NG.ai=await ngCheckAI();if(!NG.on||NG.res)return;NG.aiRetryAt=Date.now()+10000;}
+ if(NG.ai){try{r=await ngAskAI(txt,flags);}catch(err){if(!NG.on||NG.res)return;NG.ai=false;NG.aiRetryAt=Date.now()+10000;ngLog('sys','Connection interrupted. Using a fallback reply and retrying on a later turn.');}}
  if(!NG.on||NG.res)return;
- if(!r)r=ngScript(tone,flags);
+ if(!r)r=ngScript(tone,flags,txt);
  let say=ngClean(r.say).replace(/\b(bull)?shit\w*|\bfuck\w*|\bbitch\w*|\bbastard\w*/gi,'--');
- if(r.user){NG.msgs.push({role:'user',content:r.user},{role:'assistant',content:say});}
  // a small model leans angry; his anger only counts in full when you were rude, and keeping him talking slowly calms him
  const rude=tone>0;NG.tension+=(r.mood==='calmer'?-10:r.mood==='angrier'?(rude?10:4):0)+(rude?0:-2);NG.trust+=r.mood==='calmer'?6:r.mood==='angrier'?(rude?-4:-1):0;
  NG.trust=ngClamp(NG.trust);NG.tension=ngClamp(NG.tension);
@@ -3134,6 +3167,9 @@ async function ngSay(raw,kind){
  else if(r.action==='open_fire'&&NG.tension>=85)act='fire';
  const modelAct={surrender:'surrender',release_hostage:'release',open_fire:'fire'}[r.action]||'keep';
  if(act!=='keep'&&(act!==modelAct||(act!=='fire'&&/\b(no|not|never|won'?t|don'?t|can'?t|nope)\b/i.test(say))))say=p.L[act]; // words must match what happens
+ // Save what was actually heard, including fallback lines and game-enforced actions.
+ NG.msgs.push({role:'user',content:txt},{role:'assistant',content:say});
+ if(NG.msgs.length>24)NG.msgs.splice(0,NG.msgs.length-24);
  $('ngLine').className='';ngType(say);ngLog('him',say,p.first);ngQueue({text:say,voice:p.v,tags:ngTags(act,flags)});ngFx();
  ngMeters(NG.trust-t0,NG.tension-e0);
  if(flags.secretNow){ngBanner('big','Breakthrough','You found what '+p.first+' really cares about. Trust jumped.');ngSfx('sting_break',.8);ngFlash('good');}
