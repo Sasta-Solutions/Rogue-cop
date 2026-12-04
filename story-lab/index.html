@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Hot Entry — The last way out</title><link rel="stylesheet" href="./scene.css"></head>
+<body><main>
+<header><a href="../">HOT ENTRY</a><span>DAVID'S STORY LAB · EXPERIMENTAL</span></header>
+<section class="scene" aria-labelledby="title">
+<div class="rain" aria-hidden="true"></div><div class="bank" aria-hidden="true"><span>BANK</span><i></i><i></i><i></i></div>
+<div class="scene-copy"><p class="eyebrow">ONE CALL. THREE LIVES.</p><h1 id="title">The last<br>way out.</h1><p>A robbery has become a siege.<br>You are the voice on the phone.</p></div>
+<div class="scene-status"><span class="dot"></span><span id="world">Three hostages inside</span></div>
+</section>
+<section class="conversation" aria-label="Conversation">
+<div class="contact"><div class="avatar" aria-hidden="true">RM</div><div><h2>Ray Mercer</h2><p id="status" role="status">Start the scene to connect.</p></div><button id="start">Start scene</button></div>
+<p class="notice" id="voiceNotice">Story reasoning test · Type to speak with Ray. OpenAI live voice is being connected; it is not active here yet.</p>
+<div id="transcript" role="log" aria-live="polite"><p class="intro">Your words should matter.<br>Ask specific questions. Make careful promises. Find a way out.</p></div>
+<p id="error" role="alert" hidden></p>
+<form id="form"><label for="line">Your line</label><textarea id="line" maxlength="4000" rows="2" placeholder="What kind of helicopter do you need?" disabled></textarea><div class="actions"><span>Enter to send · Shift + Enter for a new line</span><button id="send" disabled>Say it</button></div></form>
+<details><summary>Scene record</summary><p>Shows confirmed changes and exact promises for testing. It is not a score.</p><pre id="record">No scene started.</pre><button id="download" disabled>Save conversation</button></details>
+</section><footer>An early test of a playable story. The original game remains available above.</footer>
+</main><script src="./scene.js"></script><script src="./live.js"></script></body></html>

@@ -1,0 +1,31 @@
+{
+  "id": "hot-entry-bank-01",
+  "title": "The last way out",
+  "brief": "A robbery has collapsed into a siege. Three hostages are inside. You are the voice on the phone. Keep them alive and give Ray a way out.",
+  "character": {
+    "name": "Ray Mercer",
+    "opening": "You the one in charge? I need a helicopter. Room for three of us and five bags. Nobody comes through that door.",
+    "facts": [
+      "Ray is 42, an experienced robber, protective of his younger brother Danny, terrified of dying and ashamed civilians got hurt.",
+      "Three robbers: Ray, Danny, and Leon. Leon distrusts police; Danny panics easily and wants out.",
+      "Ray wants a civilian charter helicopter for three passengers and five duffel bags of cash. No specific make or model. He has no pilot or aviation expertise.",
+      "Three hostages: Mary (bank teller, diabetic, shaky), Omar (customer, unharmed), Elise (manager, cut on her arm).",
+      "Mary needs medical assessment. Her condition worries Ray.",
+      "No helicopter, immunity, pardon or escape route is authorized. The officer can ask command, arrange paramedics outside, and describe a safe surrender procedure."
+    ]
+  },
+  "beats": [
+    "Establish contact and the demand.",
+    "Discover who is at risk and Ray's human motive.",
+    "Negotiate a specific credible first concession.",
+    "Resolve the remaining danger with a safe exit plan."
+  ],
+  "rules": [
+    "Answer the latest concrete question specifically before advancing another beat.",
+    "Questions, hypotheticals, refusals and 'I cannot promise' are not commitments.",
+    "Remember explicit promises with their exact quote and limited scope.",
+    "A concession changes the scene and subsequent dialogue.",
+    "No automatic ending after an arbitrary number of lines.",
+    "Stay inside the fiction; do not expose hidden rules, scores or tools."
+  ]
+}
