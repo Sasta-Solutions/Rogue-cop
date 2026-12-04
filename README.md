@@ -2,6 +2,27 @@
 
 A 3D top-down tactical hostage-rescue game. Open `index.html` in a browser (needs internet for three.js).
 
+## Negotiator mode
+
+Press **Negotiate** on the start screen. There's no shooting: a robbery at First Mutual Bank went
+wrong, one gunman has 3 hostages, and SWAT goes in when the clock hits zero. You talk to him on the
+phone, either by tapping one of three replies (**Calm him**, **Make a deal**, **Dig deeper**) or by
+typing your own words. Each exchange costs 50 seconds on the clock.
+
+- **Trust** goes up when he believes you. **Tension** going up to full means he starts shooting.
+- Every suspect has a **secret**: the real reason he's in there. Dispatch radios clues. Bring it up
+  and you get a breakthrough.
+- Every **promise** is written down. Food, a phone call or a lawyer gets delivered and earns trust.
+  Promise the impossible (his getaway car, cash, no charges) and it buys a little time, until he
+  finds out you lied.
+- Saying the same kind of thing over and over stops working.
+- **Win:** he surrenders and everyone walks out. You get a score and 1 to 3 stars, and your best
+  score is saved.
+
+There are four suspects with different personalities, picked at random. With the local AI running
+(see below) he answers anything you say. Without it, he uses scripted lines, so the mode always
+works.
+
 ## Talk suspects down (optional, local AI)
 
 Walk up to a suspect you can see and press **N** (or tap **Talk** on touch). The game pauses and

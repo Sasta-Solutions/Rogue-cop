@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Rogue cop</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -184,6 +185,75 @@ kbd{font-family:var(--mono);font-size:11px;color:var(--fg);border:1px solid var(
 #talkIn{flex:1;font:inherit;background:rgba(0,0,0,.35);color:#fff;border:1px solid var(--line);border-radius:3px;padding:7px 9px}
 #talk .ft{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;color:#93a1ba}
 #tkBtn{display:none;position:fixed;left:50%;top:68%;transform:translateX(-50%);pointer-events:auto;cursor:pointer;touch-action:manipulation;font-family:var(--display);font-weight:900;font-size:22px;letter-spacing:.12em;text-transform:uppercase;background:#9fd0ff;color:#101010;border:0;border-radius:3px;padding:10px 20px;box-shadow:0 6px 24px rgba(0,0,0,.55);white-space:nowrap}
+[hidden]{display:none!important}
+/* Negotiator mode: one standoff, played as a phone call over the city backdrop */
+#ng{position:fixed;inset:0;z-index:30;overflow:auto;background:linear-gradient(180deg,rgba(6,9,16,.78),rgba(6,9,16,.9));
+  padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  -webkit-user-select:text;user-select:text;touch-action:auto}
+#ng[hidden]{display:none}
+#ng .pane{width:min(760px,100%);margin:0 auto;display:flex;flex-direction:column;gap:14px}
+#ng .pane[hidden]{display:none}
+#ng h1{font-size:clamp(48px,9vw,84px)}
+#ng .who{display:flex;gap:16px;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:4px;padding:14px 16px}
+#ng .face{width:64px;height:64px;flex:none;border-radius:50%;border:3px solid var(--amber);background:#141b28;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;transition:border-color .4s}
+#ng .face svg{width:52px;height:52px;fill:#4a566c}
+#ng .face.calm{border-color:var(--green)}#ng .face.hot{border-color:var(--red)}
+#ng .nm{font-family:var(--display);font-weight:900;font-size:28px;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+#ng .tg{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+#ng .wants{font-size:13px;color:#c4cfe3;margin-top:6px}
+#ng ul.how{margin:0;padding-left:18px;font-size:14px;line-height:1.8;color:#c4cfe3}
+#ng .aiNote{font-size:12px;color:var(--dim)}
+#ng .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#ng .place{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
+#ng .hs{display:flex;gap:6px;align-items:center}
+#ng .hs svg{width:22px;height:22px;fill:var(--amber);transition:fill .4s}
+#ng .hs svg.out{fill:var(--green)}#ng .hs svg.hurt{fill:var(--red)}
+#ng .hs span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+#ngClock{font-family:var(--display);font-weight:900;font-size:40px;letter-spacing:.06em;font-variant-numeric:tabular-nums;line-height:1}
+#ngClock.low{color:var(--red)}
+#ng .clk{display:flex;flex-direction:column;align-items:flex-end}
+#ng .clk span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+#ngLine{margin:0;font-size:clamp(19px,2.6vw,24px);line-height:1.45;color:#f4efe4;min-height:2.9em}
+#ngLine.wait{color:var(--dim);font-size:16px}
+#ngLog{display:flex;flex-direction:column;gap:4px;max-height:20vh;overflow-y:auto;font-size:13px;line-height:1.45;color:var(--dim)}
+#ngLog p{margin:0}#ngLog .me{color:#9fd0ff}#ngLog .me::before{content:'YOU  ';font-size:10px;letter-spacing:.12em;color:#5c7ba3}
+#ngLog .him::before{content:attr(data-n) '  ';font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+#ngLog .sys{font-style:italic}
+#ng .meters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+#ng .mt{display:flex;flex-direction:column;gap:6px}
+#ng .mt .lb{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+#ng .mt .lb b{font-weight:600;letter-spacing:.04em;opacity:0;transition:opacity .3s}#ng .mt .lb b.show{opacity:1}
+#ng .mt .tr{height:12px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+#ng .mt i{display:block;height:100%;width:0;transition:width .6s}
+#ngTrust{background:var(--green)}#ngTension{background:var(--red)}
+#ngIntel{background:rgba(88,166,255,.12);border:1px solid rgba(88,166,255,.45);color:#cfe3ff;border-radius:3px;padding:9px 12px;font-size:13px;line-height:1.5}
+#ngIntel[hidden]{display:none}#ngIntel b{color:var(--blue);letter-spacing:.12em;font-size:11px;text-transform:uppercase;margin-right:6px}
+#ngIntel.big{background:rgba(95,226,140,.12);border-color:rgba(95,226,140,.5);color:#d6f7e2}#ngIntel.big b{color:var(--green)}
+#ngIntel.bad{background:rgba(255,90,79,.12);border-color:rgba(255,90,79,.5);color:#ffd9d6}#ngIntel.bad b{color:var(--red)}
+#ngPicks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#ngPicks button{text-align:left;font:inherit;cursor:pointer;background:rgba(255,255,255,.05);color:var(--fg);border:1px solid var(--line);border-radius:3px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+#ngPicks button:hover{border-color:var(--amber);background:rgba(255,191,60,.08)}
+#ngPicks button:disabled{opacity:.45;cursor:default}
+#ngPicks b{font-family:var(--display);font-weight:900;font-size:19px;letter-spacing:.08em;text-transform:uppercase}
+#ngPicks span{font-size:12px;line-height:1.45;color:#c4cfe3}
+#ngForm{display:flex;gap:8px}
+#ngIn{flex:1;min-width:0;font:inherit;font-size:15px;background:rgba(0,0,0,.35);color:var(--fg);border:1px solid var(--line);border-radius:3px;padding:10px 12px}
+#ngIn:focus{outline:none;border-color:var(--amber)}
+#ngForm .btn{font-size:20px;padding:8px 20px}
+#ng .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+#ngProms{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#ngProms em{font-style:normal;font-size:11px;border:1px solid var(--line);border-radius:3px;padding:2px 7px;color:var(--amber)}
+#ngProms em.kept{color:var(--green);border-color:rgba(95,226,140,.5)}#ngProms em.broken{color:var(--red);border-color:rgba(255,90,79,.5);text-decoration:line-through}
+#ng .ft button{font:inherit;font-size:12px;cursor:pointer;background:transparent;color:var(--dim);border:1px solid var(--line);border-radius:3px;padding:5px 10px}
+#ng .ft button:hover{color:var(--fg)}
+#ngStars{font-size:44px;letter-spacing:.12em;color:var(--amber);line-height:1}
+#ngStars i{font-style:normal;color:rgba(255,255,255,.18)}
+#ngScore{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#c4cfe3;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:4px;padding:12px 16px}
+#ngScore div{display:flex;justify-content:space-between;gap:12px}#ngScore .neg{color:var(--red)}
+#ngScore .tot{border-top:1px solid var(--line);padding-top:8px;margin-top:2px;font-weight:600;color:var(--fg);font-size:16px}
+#ng .best{font-size:12px;color:var(--dim)}
+.btn.blue{background:var(--blue);color:#06101f}.btn.blue:hover{background:#86c0ff}
+@media (max-width:620px){#ngPicks{grid-template-columns:minmax(0,1fr)}#ng .meters{gap:10px}}
 </style>
 
 <div id="stage"></div>
@@ -266,7 +336,8 @@ kbd{font-family:var(--mono);font-size:11px;color:var(--fg);border:1px solid var(
     <div class="eyebrow">Chicago PD · Hostage Rescue</div>
     <h1>Hot<br><em>Entry</em></h1>
     <p class="brief">Night shift on the river. Dispatch is about to call.</p>
-    <div class="row"><button class="btn" id="playBtn">Play</button><button class="btn ghost" id="lobbySetBtn" type="button">Settings</button></div>
+    <p class="brief"><b>Play:</b> go in and get the hostages out.<br><b>Negotiate:</b> no guns. Talk the gunman out.</p>
+    <div class="row"><button class="btn" id="playBtn">Play</button><button class="btn blue" id="negBtn" type="button">Negotiate</button><button class="btn ghost" id="lobbySetBtn" type="button">Settings</button></div>
   </div>
   <div class="card" id="menuBox" hidden>
     <div class="eyebrow" id="dispatch"></div>
@@ -288,6 +359,48 @@ kbd{font-family:var(--mono);font-size:11px;color:var(--fg);border:1px solid var(
     <h1 id="endTitle">Over</h1>
     <p id="endStats"></p>
     <div class="row"><button class="btn" id="againBtn">Go again</button><button class="btn ghost" id="menuBtn" type="button">Mission board</button></div>
+  </div>
+</div>
+<div id="ng" hidden>
+  <div class="pane" id="ngBrief">
+    <div class="eyebrow">Negotiator · First Mutual Bank</div>
+    <h1>Stand<em>off</em></h1>
+    <p class="brief">A robbery went wrong. One gunman is inside with 3 hostages, and SWAT goes in when the clock hits zero. You're on the phone. No guns: just you and your words.</p>
+    <div class="who"><div class="face" id="ngFace0"></div><div><div class="nm" id="ngName0"></div><div class="tg" id="ngTag0"></div><div class="wants" id="ngWants0"></div></div></div>
+    <ul class="how">
+      <li>Lower his <b>tension</b> and earn his <b>trust</b>. Calm, respectful talk works. Threats don't.</li>
+      <li>Find out what he really cares about. Dispatch will radio clues.</li>
+      <li>Every promise is written down. Promise something you can't deliver, and he'll find out.</li>
+      <li><b>Win:</b> get all 3 hostages out and talk him into surrendering.</li>
+    </ul>
+    <div class="aiNote" id="ngAi"></div>
+    <div class="row"><button class="btn" id="ngCall" type="button">Pick up the phone</button><button class="btn ghost" id="ngBack" type="button">Back</button></div>
+  </div>
+  <div class="pane" id="ngTalk" hidden>
+    <div class="top">
+      <div><div class="place">First Mutual Bank</div><div class="hs" id="ngHs"></div></div>
+      <div class="clk"><b id="ngClock">10:00</b><span>until SWAT goes in</span></div>
+    </div>
+    <div class="who"><div class="face" id="ngFace"></div><div style="min-width:0;flex:1"><div class="nm" id="ngName"></div><div class="tg" id="ngTag"></div></div></div>
+    <p id="ngLine" aria-live="polite"></p>
+    <div class="meters">
+      <div class="mt"><div class="lb"><span>Trust</span><b id="ngTrustD"></b></div><div class="tr"><i id="ngTrust"></i></div></div>
+      <div class="mt"><div class="lb"><span>Tension</span><b id="ngTensionD"></b></div><div class="tr"><i id="ngTension"></i></div></div>
+    </div>
+    <div id="ngIntel" hidden></div>
+    <div id="ngPicks"></div>
+    <form id="ngForm" autocomplete="off"><input id="ngIn" maxlength="160" placeholder="Or say it in your own words"><button class="btn" type="submit" id="ngSend">Say</button></form>
+    <div id="ngLog"></div>
+    <div class="ft"><div id="ngProms"><span>Promises: none yet</span></div><button type="button" id="ngQuit">Hang up</button></div>
+  </div>
+  <div class="pane" id="ngEnd" hidden>
+    <div class="eyebrow" id="ngEndEye">After action</div>
+    <h1 id="ngEndTitle"></h1>
+    <p class="brief" id="ngEndSub"></p>
+    <div id="ngStars"></div>
+    <div id="ngScore"></div>
+    <div class="best" id="ngBest"></div>
+    <div class="row"><button class="btn" id="ngAgain" type="button">Try again</button><button class="btn ghost" id="ngMenu" type="button">Main menu</button></div>
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -2622,7 +2735,7 @@ function onPress(code){
  if(code==='KeyC'){player.crouch=!player.crouch;toast(player.crouch?'Crouching':'Standing','#93a1ba');}
  if(code==='KeyE'){const h=nearHostage();if(h){cutting=h;cutProg=0;}else{const tt=takedownTarget();if(tt)startTakedown(tt);else kick();}}
 }
-window.addEventListener('keydown',e=>{if(state==='talk')return; // typing in the talk box must not move the officer
+window.addEventListener('keydown',e=>{if(state==='talk'||state==='neg')return; // typing in the talk box must not move the officer
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();setKey(e.code,true);if(e.code==='KeyF')setKey('KeyE',true);});
 window.addEventListener('keyup',e=>{setKey(e.code,false);if(e.code==='KeyF')setKey('KeyE',false);});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseDown=false;});
@@ -2736,8 +2849,286 @@ let last=performance.now();
 let errShown=0;
 function showErr(e){try{console.error(e);if(errShown++>3)return;const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a0f0f;color:#fff;font:11px monospace;padding:6px 8px;border-radius:4px;white-space:pre-wrap;pointer-events:none';d.textContent='Game error: '+(e&&e.message||e)+'\n'+String((e&&e.stack)||'').split('\n').slice(1,3).join('\n');document.body.appendChild(d);setTimeout(()=>{d.remove();},20000);}catch(x){}}
 window.addEventListener('error',ev=>showErr(ev.error||ev.message));
+/* ---------- Negotiator mode: the whole game is one phone call ----------
+   The game keeps score (trust, tension, clock, promises, hostages) and decides what is allowed.
+   Raon-1 nano only plays the suspect's words when the local AI runs; otherwise each suspect has a
+   scripted set of lines, so the mode always works. */
+const NG_SILH='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="19" r="11"/><path d="M4 52c0-13 10-21 22-21s22 8 22 21z"/></svg>';
+const NG_PERSON='<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="6" r="4"/><path d="M3 21c0-5 3.6-8 8-8s8 3 8 8z"/></svg>';
+const NG_PROFILES=[
+ {name:'Ray Kowalski',first:'Ray',tag:'Hothead',v:'IRHApOXLvnW57QJPQH2P',tension:62,
+  d:'a proud, short-fused man who hates being talked down to. He was laid off from the steel mill in March and is broke and desperate.',
+  demand:'a getaway car',dl:'a getaway car',trap:'I\'ll get you that car, Ray. Just send one person out first.',
+  secret:'Today is your daughter Lily\'s eighth birthday. Since the divorce two years ago you have not been allowed to see her. Seeing her again is what you really care about.',
+  sk:/\b(daughter|lily|kids?|child|children|birthday|little girl|your girl)\b/,
+  intel:['Ray Kowalski, 41. Laid off from the steel mill in March. No record of violence.','His ex-wife says today is their daughter Lily\'s 8th birthday. He hasn\'t seen her in two years.'],
+  dig:['What happened today, Ray?','Who\'s waiting for you at home, Ray?'],digS:'It\'s Lily\'s birthday today, isn\'t it, Ray?',after:'Ray, you can still be there for Lily. It starts with walking out of there.',
+  L:{open:'You hear me out there? Nobody comes out until I get a car. And don\'t you dare lie to me.',
+   hi:['Stop stalling! I want that car!','You think I\'m playing games? Try me!','Every minute you waste, I get angrier.','Don\'t talk to me like I\'m stupid.'],
+   mid:['I\'m listening. Doesn\'t mean I believe you.','Why should I trust a cop?','Just tell me what happens next.','Nobody ever listens to guys like me.'],
+   lo:['I didn\'t want any of this. It just... got out of hand.','Okay. Okay. I\'m still here.','Maybe there\'s a way out of this.','I\'m tired, you know? So tired.'],
+   secret:'...She turns eight today. I was supposed to be there. I bought her a bike. It\'s still in my truck.',
+   broken:'Where\'s my car? You lied to me! You\'re all the same!',
+   release:'Fine. One of them can go. Just one. Don\'t make me regret it.',
+   surrender:'Okay. I\'m putting it down. I\'m coming out. Tell Lily I\'m sorry.',fire:'That\'s it! I\'m done talking!'}},
+ {name:'Danny Reyes',first:'Danny',tag:'Nervous first-timer',v:'kWjdIkuzqBCnHbyAOYlF',tension:50,
+  d:'a scared 22-year-old with no record who is in way over his head and panics easily.',
+  demand:'forty thousand dollars in cash',dl:'cash',trap:'Okay Danny, I\'ll get you the money. Send one person out.',
+  secret:'You owe forty thousand dollars to a loan shark, and his men threatened your mother. You did this to protect her.',
+  sk:/\b(mom|mother|ma|mama|loan|debt|owe|owes|loan shark|protect(ing)? (her|your))\b/,
+  intel:['Danny Reyes, 22. No record. Works at a car wash on Western Avenue.','Neighbors say men have been coming to his mother\'s apartment, asking about money he owes.'],
+  dig:['Danny, how did you end up in there?','What do you need the money for, Danny?'],digS:'Danny, is somebody threatening your mom?',after:'We can protect your mom, Danny. But you have to walk out so I can help you.',
+  L:{open:'I\'m not playing! I need forty thousand dollars, cash, and nobody gets hurt. Please, just... just get it.',
+   hi:['Stop! Stop talking! I can\'t think!','I said I need the money! Why aren\'t you listening?','My hands are shaking, man. Don\'t push me.','You don\'t understand! I don\'t have a choice!'],
+   mid:['I don\'t know, man. I don\'t know.','Are you trying to trick me?','I just need this to be over.','I\'ve never done anything like this.'],
+   lo:['I\'m sorry. I\'m so sorry. I didn\'t mean for this.','Okay. I\'m breathing. I\'m breathing.','Can you really help me?','I just want to go home.'],
+   secret:'...They said they\'d hurt my mom. Forty grand by Friday or they hurt my mom. What was I supposed to do?',
+   broken:'Where\'s the money? You said you\'d get it! You lied!',
+   release:'Okay. Okay. You can go. Go! Before I change my mind.',
+   surrender:'Okay. I\'m putting it down. Please don\'t shoot me. I\'m coming out.',fire:'Get back! Everybody get back!'}},
+ {name:'Walt Becker',first:'Walt',tag:'Exhausted',v:'fbIG6gEosVIM95R5qOna',tension:44,
+  d:'a 63-year-old retired bus driver, worn out, bitter and quietly heartbroken. He is angry at the bank, not at the people inside.',
+  demand:'a TV reporter, so the whole city hears what this bank did to him',dl:'no charges',trap:'I\'ll get you out of here clean, Walt. No charges. Just let one go.',
+  secret:'The bank took your house last month while your wife Ellen was in the hospital. You just want someone to listen.',
+  sk:/\b(wife|ellen|house|home|hospital|foreclos\w*|took your|sick)\b/,
+  intel:['Walter Becker, 63. Retired CTA bus driver. 30 years on the job, no record.','The bank foreclosed on his house last month. His wife Ellen is in Mercy Hospital.'],
+  dig:['What did this bank do to you, Walt?','Walt, help me understand why today.'],digS:'Walt, tell me about Ellen.',after:'Ellen needs you with her, Walt. Not in here. Walk out with me.',
+  L:{open:'Thirty years I drove a bus in this city. Get me a reporter. I want everybody to hear what this bank did.',
+   hi:['Don\'t you dare brush me off.','Nobody listened then. Nobody\'s listening now.','I\'ve got nothing left to lose. Remember that.','Save the speech, officer.'],
+   mid:['Words are cheap. I\'ve heard plenty.','I\'m not a monster. These folks did nothing to me.','I just want somebody to hear it.','Go on. I\'m listening.'],
+   lo:['I\'m an old man. I\'m tired.','You sound like you mean it. Maybe you do.','Nobody\'s talked to me like a person in months.','I never wanted anyone scared.'],
+   secret:'...Ellen\'s in Mercy Hospital. Forty years married. They took the house while she was in there. I didn\'t even get to tell her.',
+   broken:'No charges, you said. That was a lie, wasn\'t it? Of course it was.',
+   release:'Go on, miss. Go home. I\'m sorry you got caught up in this.',
+   surrender:'Alright. Alright, son. I\'m done. I\'m coming out. Will you take me to see Ellen?',fire:'Then this ends the hard way!'}},
+ {name:'Marco Salvi',first:'Marco',tag:'Loyal to the crew',v:'QzTKubutNn9TjrB7Xb2Q',tension:56,
+  d:'a 35-year-old career robber, sharp and suspicious, who thinks every cop is running a trick.',
+  demand:'a helicopter on the roof',dl:'a helicopter',trap:'Alright Marco, you\'ll get the helicopter. Let one go and I\'ll make the call.',
+  secret:'Your little brother Joey is the getaway driver, waiting two blocks away. You want him to walk away clean more than anything.',
+  sk:/\b(brother|joey|family|driver|the kid)\b/,
+  intel:['Marco Salvi, 35. Two prior armed robberies. Very careful, never hurt anyone.','A car is idling two blocks away. The plates come back to Joey Salvi, his little brother, 19.'],
+  dig:['Marco, who are you looking out for in this?','Who else is in this with you, Marco?'],digS:'Marco, Joey\'s out there waiting, isn\'t he?',after:'Marco, if this ends quiet, Joey goes home tonight. You know that.',
+  L:{open:'I want a helicopter on the roof in thirty minutes. And don\'t try anything cute. I\'ve seen all the tricks.',
+   hi:['You think I don\'t know what you\'re doing?','Clock\'s ticking, negotiator.','Stop with the psychology. I want the chopper.','One more trick and we\'re done.'],
+   mid:['Keep talking. I\'m deciding if you\'re a liar.','Everybody wants something. What do you want?','Smart talk. We\'ll see.','I\'ve done this dance before.'],
+   lo:['You\'re straighter than most cops. I\'ll give you that.','Alright. I\'m listening for real now.','Nobody has to get hurt. I never hurt anybody.','Maybe we can work something out.'],
+   secret:'...Joey\'s just a kid. He only drove the car. You make sure he walks, and we can talk.',
+   broken:'There\'s no helicopter. There was never gonna be a helicopter. You played me.',
+   release:'Alright. One walks. That\'s my good faith. Now show me yours.',
+   surrender:'Alright. I\'m done. Gun\'s on the floor. I\'m walking out. Keep Joey out of it.',fire:'You played me. Now it gets ugly!'}}
+];
+const NG_CALM=['I\'m not going anywhere, {f}. I\'m listening.','Take a breath, {f}. Nobody gets hurt tonight.','I hear you. You\'ve had a really bad day.','You\'re in charge in there. I just want everyone safe, you too.','I\'m not here to trick you. I\'m here to help.'];
+const NG_DEAL=['Send one person out and I\'ll get you food and water.','Let one of them go, {f}. Show me good faith.','Let someone walk out and I\'ll get you a lawyer on the phone.'];
+const NG_PROM=/\b(i('ll| will| can| promise| am going to|'m going to| could)|we('ll| will| can|'re going to| are going to)|you('ll| will) (get|have)|let me (get|bring))\b/;
+const NG_ITEMS=[
+ {k:/\b(car|getaway|van|ride out)\b/,label:'a getaway car'},
+ {k:/\b(helicopter|chopper|plane|jet)\b/,label:'a helicopter'},
+ {k:/\b(money|cash|ransom|forty thousand|40,?000)\b/,label:'cash'},
+ {k:/\b(walk (free|away clean)|let you go|no (jail|prison|charges|time)|immunity|go free|drop the charges|get you out of here clean)\b/,label:'no charges'},
+ {k:/\b(food|pizza|sandwich|burger|something to eat|water|coffee|cigarettes?|smokes)\b/,label:'food and water',ok:'Food and water are at the front door.'},
+ {k:/\b(lawyer|attorney)\b/,label:'a lawyer',ok:'A defense lawyer is on the line and ready to talk.'},
+ {k:/\b(phone call|call (her|him|them|your|lily|ellen|joey)|talk to (her|him|your|lily|ellen|joey)|on the (phone|line) with)\b/,label:'a phone call',ok:'The call is set up. The line is open.'},
+ {k:/\b(doctor|medic|ambulance|paramedics?|hospital)\b/,label:'a medic',ok:'Paramedics are standing by outside.'},
+ {k:/\b(reporter|news|tv|camera|press)\b/,label:'a reporter',ok:'A reporter is outside, ready to hear his side.'},
+ {k:/\b(protect (her|your mom|your mother|your family)|keep (her|your mom|your mother) safe|protection)\b/,label:'protection for his family',ok:'Patrol cars are posted at his family\'s door.'},
+ {k:/\b(joey (goes|walks|home)|keep joey out|joey walks)\b/,label:'Joey walks',ok:'The DA agrees: Joey goes home tonight if this ends quietly.'}];
+const NG_OUT=/\b(surrender|give (it|yourself) up|put (it|the gun|the weapon|your gun|your weapon|the gun) down|come out|walk out|coming out|drop (it|the gun|the weapon)|end this|lay it down)\b/;
+const NG_REL=/\b(let (one|someone|somebody|them|her|him|a hostage|the hostages?|people|one of them) (go|out|walk)|send (one|someone|somebody|a hostage|them|one of them) out|release|someone walk out)\b/;
+const NG={on:false,p:null,ai:null,busy:false,ctl:null,trust:0,tension:0,time:600,turn:0,out:0,total:3,lastRel:-9,secret:false,secretT:0,proms:[],msgs:[],used:{},intel:0,res:null,last:null,lastKind:null,streak:0,said:{}};
+const NG_TOOL={type:'function',function:{name:'respond',description:'Say your next line on the phone and choose what you do.',parameters:{type:'object',properties:{
+ say:{type:'string',description:'Only the words you say out loud on the phone: one or two short sentences. No action names, no stage directions.'},
+ action:{type:'string',enum:['keep_talking','release_hostage','surrender','open_fire'],description:'keep_talking = stay on the phone; release_hostage = let one hostage walk out; surrender = put the weapon down and come out; open_fire = start shooting.'},
+ mood:{type:'string',enum:['calmer','same','angrier'],description:"How the negotiator's last words made you feel."}},required:['say','action','mood']}}};
+function ngClean(s){ // a small model can ramble or read out its action names: keep two clean spoken sentences
+ s=String(s||'').replace(/\b(keep_talking|release_hostage|surrender|open_fire|call_backup)\b[^.!?]*[.!?]*/gi,' ').replace(/\[[^\]]*\]|\*[^*]*\*|\([^)]*\)/g,' ')
+  .replace(/\b\d{1,3}\s*\/\s*100\b\.?/g,'').replace(/\.{2,}/g,'...').replace(/\s+/g,' ').trim();
+ const parts=(s.match(/[^.!?]+(\.\.\.|[.!?]+)?/g)||[]).map(x=>x.trim()).filter(x=>x.replace(/[^a-z]/gi,'').length>1);
+ const out=[];for(const t of parts){if(out.some(o=>o.toLowerCase()===t.toLowerCase()))continue;if(out.length>=2||out.join(' ').length+t.length>190)break;out.push(t);}
+ return out.join(' ')||'...';}
+const ngClamp=v=>Math.max(0,Math.min(100,v));
+const ngF=s=>s.replace(/\{f\}/g,NG.p.first);
+function ngPane(id){['ngBrief','ngTalk','ngEnd'].forEach(x=>{$(x).hidden=x!==id;});}
+function ngPickLine(key){const p=NG.p,a=p.L[key];const fresh=a.filter(x=>!NG.used[x]);const l=negPick(fresh.length?fresh:a);NG.used[l]=1;return l;}
+function ngMoodFace(){const t=NG.tension,f=$('ngFace');f.className='face'+(t>=65?' hot':t<=35?' calm':'');}
+function ngMeters(dTrust,dTension){
+ $('ngTrust').style.width=Math.round(NG.trust)+'%';$('ngTension').style.width=Math.round(NG.tension)+'%';
+ const sh=(id,d,goodUp)=>{const b=$(id);if(!d){b.className='';return;}b.textContent=(d>0?'+':'')+Math.round(d);b.style.color=(d>0)===goodUp?'var(--green)':'var(--red)';b.className='show';clearTimeout(b._t);b._t=setTimeout(()=>{b.className='';},2600);};
+ sh('ngTrustD',dTrust,true);sh('ngTensionD',dTension,false);ngMoodFace();
+}
+function ngHostages(hurt){let h='<span>Hostages</span>';for(let i=0;i<NG.total;i++)h+=NG_PERSON.replace('<svg','<svg class="'+(i<NG.out?'out':hurt?'hurt':'')+'"');$('ngHs').innerHTML=h;}
+function ngClock(){const c=$('ngClock');c.textContent=fmtT(NG.time);c.classList.toggle('low',NG.time<=120);}
+function ngLog(cls,txt,who){const p=document.createElement('p');p.className=cls;p.textContent=txt;if(who)p.dataset.n=who;const lg=$('ngLog');lg.insertBefore(p,lg.firstChild);}
+function ngBanner(kind,label,txt){const b=$('ngIntel');b.className=kind||'';b.innerHTML='';const t=document.createElement('b');t.textContent=label;b.appendChild(t);b.appendChild(document.createTextNode(txt));b.hidden=false;}
+function ngPromsUI(){const w=$('ngProms');w.innerHTML='';if(!NG.proms.length){w.innerHTML='<span>Promises: none yet</span>';return;}
+ const s=document.createElement('span');s.textContent='Promises:';w.appendChild(s);
+ NG.proms.forEach(p=>{const e=document.createElement('em');e.textContent=p.label;e.className=p.state==='kept'?'kept':p.state==='broken'?'broken':'';e.title=p.state==='kept'?'Delivered':p.state==='broken'?'Broken':'Promised';w.appendChild(e);});}
+function ngCanRelease(){return NG.trust>=35&&NG.tension<=60&&NG.out<NG.total&&NG.turn-NG.lastRel>=2;}
+function ngCanSurrender(){return (NG.trust>=80&&NG.tension<=30)||(NG.secret&&NG.trust>=55&&NG.tension<=45);}
+function ngPicks(){
+ const p=NG.p,box=$('ngPicks');box.innerHTML='';
+ const calm=ngF(negPick(NG_CALM));
+ let dealL='Make a deal',deal;
+ if(ngCanSurrender()||(NG.secret&&NG.trust>=50)){dealL='Ask him out';deal='Put it down and walk out with me, '+p.first+'. I\'ll be right there.';}
+ else if(NG.turn>=1&&!NG.proms.some(x=>x.trap)&&Math.random()<.45)deal=p.trap;
+ else deal=ngF(negPick(NG_DEAL));
+ const dig=NG.secret?p.after:(NG.intel>=2?p.digS:p.dig[Math.min(p.dig.length-1,NG.turn>=2?1:0)]);
+ [['Calm him',calm,'calm'],[dealL,deal,'deal'],['Dig deeper',dig,'dig']].forEach(([l,t,k])=>{
+  const b=document.createElement('button');b.type='button';const bl=document.createElement('b');bl.textContent=l;const sp=document.createElement('span');sp.textContent='"'+t+'"';b.append(bl,sp);
+  b.addEventListener('click',()=>ngSay(t,k));box.appendChild(b);});
+}
+function ngBusy(b){NG.busy=b;$('ngIn').disabled=b;$('ngSend').disabled=b;document.querySelectorAll('#ngPicks button').forEach(x=>{x.disabled=b;});if(!b)setTimeout(()=>{if(NG.on&&!NG.res)$('ngIn').focus();},20);}
+async function ngCheckAI(){
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),1500);
+ try{const r=await fetch(NEG_URL+'/health',{signal:ctl.signal});return r.ok;}catch(e){return false;}finally{clearTimeout(to);}
+}
+function openNegotiator(){
+ state='neg';$('screen').hidden=true;$('ng').hidden=false;ngPane('ngBrief');
+ const prev=NG.p;let p=negPick(NG_PROFILES);if(prev&&NG_PROFILES.length>1)while(p===prev)p=negPick(NG_PROFILES);NG.p=p;
+ $('ngFace0').innerHTML=NG_SILH;$('ngName0').textContent=p.name;$('ngTag0').textContent=p.tag;$('ngWants0').textContent='Wants: '+p.demand;
+ $('ngAi').textContent='Checking for the suspect AI...';
+ ngCheckAI().then(ok=>{NG.ai=ok;$('ngAi').textContent=ok?'Suspect AI is on: say anything, he answers for real.':'Suspect AI is off, so he uses scripted lines. Start the Raon server (see README) for a real conversation.';});
+}
+function ngStart(){
+ const p=NG.p;introPrime();
+ Object.assign(NG,{on:true,busy:false,trust:15,tension:p.tension,time:600,turn:0,out:0,lastRel:-9,secret:false,secretT:0,proms:[],msgs:[],used:{},intel:0,res:null,last:null,lastKind:null,streak:0,said:{}});
+ ngPane('ngTalk');$('ngFace').innerHTML=NG_SILH;$('ngName').textContent=p.name;$('ngTag').textContent=p.tag+' · wants '+p.demand;
+ $('ngLog').innerHTML='';$('ngIntel').hidden=true;$('ngIn').value='';
+ ngHostages();ngClock();ngMeters(0,0);ngPromsUI();
+ const open=p.L.open;NG.used[open]=1;$('ngLine').className='';$('ngLine').textContent='"'+open+'"';ngLog('him',open,p.first);negVoice(open,p.v);
+ ngPicks();ngBusy(false);
+}
+function ngSituation(flags){
+ const inside=NG.total-NG.out,tr=NG.trust,te=NG.tension;
+ let s='[Situation: '+inside+' hostage(s) still inside with you; '+fmtT(NG.time)+' before SWAT storms the bank. ';
+ s+='You trust the negotiator '+(tr<25?'not at all':tr<45?'a little':tr<70?'somewhat':'a lot')+'. You feel '+(te>=80?'ready to explode':te>=60?'very tense':te>=40?'uneasy':'calmer')+'. ';
+ if(flags.secretNow)s+='The negotiator just brought up your secret. It hits you hard: open up about it. ';
+ if(flags.broken)s+='The negotiator promised you '+flags.broken+' earlier and it never came. You just realized it was a lie. Be furious. ';
+ if(flags.kept)s+='The negotiator really delivered '+flags.kept+'. That surprised you. ';
+ if(flags.newLie)s+='The negotiator just promised you '+flags.newLie+'. ';
+ if(flags.stale)s+='The negotiator keeps saying the same kind of thing. It is starting to sound like a script to you. ';
+ s+=ngCanSurrender()?'You are ready to give up if asked kindly. ':'You are NOT ready to surrender yet. ';
+ s+=ngCanRelease()?'You would let one hostage go if asked.':'You will not release anyone right now.';
+ return s+']';
+}
+async function ngAskAI(txt,flags){
+ const p=NG.p;
+ const sys='You play '+p.name+', an armed man holding hostages inside First Mutual Bank in Chicago, in a cartoon-noir police video game. A police negotiator is talking to you on the phone.\n'+
+  'Who you are: '+p.d+'\nYour demand: '+p.demand+'.\n'+
+  'Your secret (never say it first; only open up about it when the negotiator brings it up): '+p.secret+'\n'+
+  'You already shouted at the start: "'+p.L.open+'"\n'+
+  'React to what the negotiator actually says: respect, empathy and real offers calm you down; threats, insults and lies make you angrier. '+
+  'Talk like a real person under pressure: one or two short sentences. Stay in character. Keep it PG-13: no slurs, no gore, no strong swearing. Never mention being an AI or a game, and never say numbers about trust or tension.\n'+
+  'Each negotiator message starts with a [Situation] note only you can see. Follow it. Always reply by calling the respond tool exactly once.';
+ const user=ngSituation(flags)+'\nNegotiator: '+txt;
+ const msgs=[{role:'system',content:sys}].concat(NG.msgs.slice(-12),[{role:'user',content:user}]);
+ const ctl=new AbortController();NG.ctl=ctl;const to=setTimeout(()=>ctl.abort(),45000);
+ try{
+  const res=await fetch(NEG_URL+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+   body:JSON.stringify({model:'Raon-1-nano',messages:msgs,tools:[NG_TOOL],tool_choice:'required',temperature:.75,max_tokens:140,repeat_penalty:1.15,cache_prompt:true,chat_template_kwargs:{enable_thinking:false}})});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const j=await res.json(),m=(j.choices&&j.choices[0]&&j.choices[0].message)||{};
+  let a=null;try{const tc=m.tool_calls&&m.tool_calls[0];if(tc)a=JSON.parse(tc.function.arguments);}catch(x){}
+  a=a||{say:String(m.content||'...'),action:'keep_talking',mood:'same'};a.user=user;return a;
+ }finally{clearTimeout(to);if(NG.ctl===ctl)NG.ctl=null;}
+}
+function ngScript(tone,flags){
+ const mood=flags.broken||tone>0?'angrier':flags.secretNow||flags.kept||(tone<0&&!flags.stale)?'calmer':'same';
+ let say;
+ if(flags.broken)say=flags.broken===NG.p.dl?NG.p.L.broken:'You said I would get '+flags.broken+'. Where is it? You lied to me!';
+ else if(flags.stale&&!flags.secretNow&&!flags.kept)say=negPick(['You keep saying the same thing.','Yeah, yeah. I heard you the first time.','That sounds like something out of a cop manual.']);
+ else if(flags.secretNow)say=NG.p.L.secret;
+ else{const t=NG.tension+(mood==='calmer'?-10:mood==='angrier'?10:0);say=ngPickLine(t>=65?'hi':t<=38?'lo':'mid');}
+ return {say,action:'keep_talking',mood};
+}
+async function ngSay(raw,kind){
+ const txt=String(raw||'').replace(/\s+/g,' ').trim().slice(0,160);
+ if(!NG.on||NG.busy||NG.res||!txt)return;
+ const p=NG.p,low=txt.toLowerCase();ngBusy(true);$('ngIn').value='';ngLog('me',txt);
+ NG.turn++;NG.time=Math.max(0,NG.time-50);ngClock();
+ const t0=NG.trust,e0=NG.tension,flags={};
+ // how the officer spoke (game side, so decent talk is always rewarded)
+ // saying the same kind of thing over and over stops working
+ if(kind!=='own'&&kind===NG.lastKind)NG.streak++;else NG.streak=0;NG.lastKind=kind;
+ const f=NG.said[low]?0:NG.streak>=2?0:NG.streak===1?.5:1;NG.said[low]=1;flags.stale=f<1;
+ const tone=negTone(txt);NG.tension+=tone>0?tone*.8:tone*.8*f;NG.trust+=tone<0?5*f:tone>0?-8:0;
+ if(kind==='calm')NG.tension-=4*f;if(kind==='dig')NG.trust+=3*f;
+ if(!NG.secret&&p.sk.test(low)){NG.secret=true;NG.secretT=NG.turn;flags.secretNow=true;NG.trust+=25;NG.tension-=15;}
+ // promises: written down now, judged two turns later
+ for(const p2 of NG.proms)if(!p2.state&&NG.turn>=p2.due){
+  if(p2.ok){if(flags.kept)continue;p2.state='kept';flags.kept=p2.label;flags.keptMsg=p2.ok;NG.trust+=12;NG.tension-=8;}
+  else{if(flags.broken)continue;p2.state='broken';flags.broken=p2.label;NG.trust-=25;NG.tension+=15;}
+ }
+ if(NG_PROM.test(low))for(const it of NG_ITEMS){if(!it.k.test(low)||NG.proms.some(x=>x.label===it.label))continue;
+  NG.proms.push({label:it.label,ok:it.ok||null,due:NG.turn+2,trap:!it.ok});if(!it.ok){if(!flags.newLie)NG.trust+=8;flags.newLie=it.label;}}
+ NG.trust=ngClamp(NG.trust);NG.tension=ngClamp(NG.tension);ngPromsUI();
+ $('ngLine').className='wait';$('ngLine').textContent=p.first+' is thinking...';
+ let r=null;
+ if(NG.ai){try{r=await ngAskAI(txt,flags);}catch(err){if(!NG.on)return;NG.ai=false;ngLog('sys','The suspect AI stopped answering. Scripted lines from here.');}}
+ if(!NG.on||NG.res)return;
+ if(!r)r=ngScript(tone,flags);
+ let say=ngClean(r.say).replace(/\b(bull)?shit\w*|\bfuck\w*|\bbitch\w*|\bbastard\w*/gi,'--');
+ if(r.user){NG.msgs.push({role:'user',content:r.user},{role:'assistant',content:say});}
+ NG.tension+=r.mood==='calmer'?-10:r.mood==='angrier'?10:0;NG.trust+=r.mood==='calmer'?6:r.mood==='angrier'?-4:0;
+ NG.trust=ngClamp(NG.trust);NG.tension=ngClamp(NG.tension);
+ // the game's rules decide what actually happens
+ let act='keep';
+ if(NG.tension>=100)act='fire';
+ else if((r.action==='surrender'||NG_OUT.test(low))&&ngCanSurrender())act='surrender';
+ else if((r.action==='release_hostage'||NG_REL.test(low)||(flags.kept&&NG.trust>=45))&&ngCanRelease())act='release';
+ else if(r.action==='open_fire'&&NG.tension>=85)act='fire';
+ const modelAct={surrender:'surrender',release_hostage:'release',open_fire:'fire'}[r.action]||'keep';
+ if(act!=='keep'&&(act!==modelAct||(act!=='fire'&&/\b(no|not|never|won'?t|don'?t|can'?t|nope)\b/i.test(say))))say=p.L[act]; // words must match what happens
+ $('ngLine').className='';$('ngLine').textContent='"'+say+'"';ngLog('him',say,p.first);negVoice(say,p.v);
+ ngMeters(NG.trust-t0,NG.tension-e0);
+ if(flags.secretNow)ngBanner('big','Breakthrough','You found what '+p.first+' really cares about. Trust jumped.');
+ else if(flags.broken)ngBanner('bad','Broken promise','You promised '+flags.broken+' and couldn\'t deliver. He knows you lied.');
+ else if(flags.kept)ngBanner('big','Promise kept',flags.keptMsg);
+ else if((NG.turn>=2&&NG.intel<1)||(NG.turn>=4&&NG.intel<2)){NG.intel++;ngBanner('','Dispatch',p.intel[NG.intel-1]);}
+ if(act==='release'){NG.out++;NG.lastRel=NG.turn;ngHostages();ngLog('sys','A hostage walks out the front door. '+(NG.total-NG.out)+' still inside.');}
+ if(act==='surrender'){ngBusy(true);ngLog('sys',p.first+' puts the weapon down. Everyone walks out.');setTimeout(()=>ngEnd('surrender'),2600);return;}
+ if(act==='fire'){ngBusy(true);ngLog('sys','Shots fired inside the bank.');setTimeout(()=>ngEnd('fire'),2200);return;}
+ if(NG.out>=NG.total&&!ngCanSurrender())ngLog('sys','All the hostages are out. Now talk him into giving up.');
+ if(NG.time<=0){ngBusy(true);setTimeout(()=>ngEnd('swat'),1800);return;}
+ ngPicks();ngBusy(false);
+}
+function ngEnd(how){
+ if(NG.res)return;NG.res=how;ttsStop();try{NG.ctl&&NG.ctl.abort();}catch(x){}
+ const p=NG.p;if(how==='surrender')NG.out=NG.total;
+ const kept=NG.proms.filter(x=>x.state==='kept').length,broken=NG.proms.filter(x=>x.state==='broken'||(!x.ok&&how==='surrender')).length;
+ const rows=[];let tot=0;const add=(l,v)=>{rows.push([l,v]);tot+=v;};
+ add('Hostages saved: '+NG.out+' of '+NG.total,NG.out*1000);
+ if(how==='surrender'){add('Suspect surrendered',1500);add('Time left: '+fmtT(NG.time),Math.round(NG.time*2));}
+ if(NG.secret)add('Breakthrough: found his secret',500);
+ if(kept)add('Promises kept: '+kept,kept*300);
+ if(broken)add('Promises broken: '+broken,-500*broken);
+ tot=Math.max(0,tot);
+ let stars=0;if(how==='surrender')stars=broken?2:3;else if(NG.out>=NG.total)stars=2;else if(NG.out>0)stars=1;
+ const T={surrender:['Everyone walks out',p.first+' put the weapon down. No shots fired.'],
+  swat:['SWAT went in','Time ran out. '+(NG.out?NG.out+' hostage'+(NG.out>1?'s':'')+' got out because of you.':'Nobody got out before the breach.')],
+  quit:['You hung up','SWAT goes in without you.'+(NG.out?' '+NG.out+' hostage'+(NG.out>1?'s':'')+' already got out.':'')],
+  fire:['Shots fired','The tension got too high and '+p.first+' snapped.'+(NG.out?' '+NG.out+' hostage'+(NG.out>1?'s':'')+' had already walked out.':'')]}[how];
+ $('ngEndEye').textContent=how==='surrender'?'Standoff over · You win':'Standoff over · '+(stars?'Partial save':'Mission failed');
+ $('ngEndTitle').textContent=T[0];$('ngEndSub').textContent=T[1];
+ $('ngStars').innerHTML='\u2605'.repeat(stars)+'<i>'+'\u2605'.repeat(3-stars)+'</i>';
+ $('ngStars').setAttribute('aria-label',stars+' of 3 stars');
+ const sc=$('ngScore');sc.innerHTML='';
+ rows.forEach(([l,v])=>{const d=document.createElement('div');if(v<0)d.className='neg';const a=document.createElement('span');a.textContent=l;const b=document.createElement('span');b.textContent=(v>0?'+':'')+v.toLocaleString();d.append(a,b);sc.appendChild(d);});
+ const td=document.createElement('div');td.className='tot';td.innerHTML='<span>Score</span><span>'+tot.toLocaleString()+'</span>';sc.appendChild(td);
+ let best=0;try{best=+localStorage.getItem('hotEntryNegBest')||0;if(tot>best)localStorage.setItem('hotEntryNegBest',String(tot));}catch(e){}
+ $('ngBest').textContent=tot>best?(best?'New best score. Old best: '+best.toLocaleString()+'.':'First score on the board.'):'Best score: '+best.toLocaleString()+'.';
+ if(how!=='surrender')ngHostages(how==='fire');
+ ngPane('ngEnd');
+}
+function ngClose(){NG.on=false;NG.res=NG.res||'quit';ttsStop();try{NG.ctl&&NG.ctl.abort();}catch(x){}$('ng').hidden=true;showLobby();}
+$('negBtn').addEventListener('click',openNegotiator);
+$('ngCall').addEventListener('click',ngStart);
+$('ngBack').addEventListener('click',ngClose);
+$('ngQuit').addEventListener('click',()=>{if(NG.res)return;ngEnd('quit');});
+$('ngAgain').addEventListener('click',()=>{NG.on=false;openNegotiator();});
+$('ngMenu').addEventListener('click',ngClose);
+$('ngForm').addEventListener('submit',ev=>{ev.preventDefault();ngSay($('ngIn').value,'own');});
 function frame(now){try{frameInner(now);}catch(err){showErr(err);requestAnimationFrame(frame);}}
-function frameInner(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state==='board'||state==='shop'){if(state==='board')updateBoard(dt);requestAnimationFrame(frame);return;}if(state==='ending')updateEnding(dt);if(state==='cine')updateCine(dt);if((state==='menu'||state==='intro')&&lobbyScene){updateLobby(dt);if(state==='intro')updateIntro(dt);lobbyCam.updateProjectionMatrix();renderer.render(lobbyScene,lobbyCam);requestAnimationFrame(frame);return;}update(dt);renderer.render(scene,camera);drawFog();requestAnimationFrame(frame);}
+function frameInner(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state==='board'||state==='shop'){if(state==='board')updateBoard(dt);requestAnimationFrame(frame);return;}if(state==='ending')updateEnding(dt);if(state==='cine')updateCine(dt);if((state==='menu'||state==='intro'||state==='neg')&&lobbyScene){updateLobby(dt);if(state==='intro')updateIntro(dt);lobbyCam.updateProjectionMatrix();renderer.render(lobbyScene,lobbyCam);requestAnimationFrame(frame);return;}update(dt);renderer.render(scene,camera);drawFog();requestAnimationFrame(frame);}
 let curLevel='house';
 try{const s=localStorage.getItem('hotEntryLevel');if(LEVELS[s])curLevel=s;}catch(e){}
 function applyLevelUI(){
