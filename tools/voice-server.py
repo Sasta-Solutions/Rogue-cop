@@ -1,4 +1,4 @@
-"""Local voice helper for Hot Entry's "talk suspects down" feature.
+r"""Local voice helper for Hot Entry's "talk suspects down" feature.
 
 Gives each suspect a real voice through ElevenLabs, and lets you talk out loud:
 the game sends the suspect's line here for audio (POST /tts), and your recorded
