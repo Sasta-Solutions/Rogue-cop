@@ -46,6 +46,28 @@ Cost: a v3 line costs about 1 ElevenLabs credit per character, so a full negotia
 busy the helper falls back to the fast voice model, and with no helper the browser's own voice
 reads his lines.
 
+### Hosting it on a website
+
+On a website the game looks for a game server at `/hot-entry-api` on the same site, so players
+need nothing on their own PC. `tools/hosted-server.py` is that server: Claude (Haiku) plays the
+suspect, ElevenLabs does the voices and speech-to-text, and the API keys stay on the server.
+
+- AI and voices switch on only after a player opens the private link once:
+  `https://YOUR-SITE/hot-entry-api/unlock?k=ACCESS_KEY`. Without it the game still works, with
+  scripted lines and the browser's voice.
+- Daily limits (all players together) stop runaway bills; when one is hit the game falls back the
+  same way. Defaults: 1,500 AI replies, 25,000 voice characters, 20 MB of recorded speech.
+- Cost per game: the AI is a fraction of a cent; the voice is roughly 1,000-1,500 ElevenLabs credits.
+
+```
+pip install anthropic
+python tools/hosted-server.py --env-file keys.env --port 8095
+```
+
+`keys.env` holds `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY` and `HOT_ENTRY_ACCESS` (16 or more
+letters/digits; it is the private link key). Serve `index.html` and `audio/` at `/hot-entry/`
+and proxy `/hot-entry-api/` to the server. Microphones only work on an `https://` site.
+
 ## Talk suspects down (optional, local AI)
 
 Walk up to a suspect you can see and press **N** (or tap **Talk** on touch). The game pauses and

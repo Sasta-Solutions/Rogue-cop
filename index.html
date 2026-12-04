@@ -2423,8 +2423,10 @@ function updateExecEnemy(e,dt){
  The model answers through one tool, respond{say, action, mood}. The GAME enforces the rules
  (nerve meter, turn limit), so the model can't hand out free wins. If the server isn't running,
  talking just fails politely and the rest of the game is unaffected. */
-const NEG_URL=(()=>{try{const q=new URLSearchParams(location.search).get('llm');if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;}catch(e){}return 'http://127.0.0.1:8089';})();
-const TTS_URL=(()=>{try{const q=new URLSearchParams(location.search).get('tts');if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;}catch(e){}return 'http://127.0.0.1:8090';})();
+// On a website (not this PC) the game server at /hot-entry-api plays both helpers (tools/hosted-server.py).
+const HOSTED=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const NEG_URL=(()=>{try{const q=new URLSearchParams(location.search).get('llm');if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;}catch(e){}return HOSTED?location.origin+'/hot-entry-api':'http://127.0.0.1:8089';})();
+const TTS_URL=(()=>{try{const q=new URLSearchParams(location.search).get('tts');if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;}catch(e){}return HOSTED?location.origin+'/hot-entry-api':'http://127.0.0.1:8090';})();
 const TTS={ctl:null,el:null,downUntil:0}; // optional ElevenLabs voices; falls back to the browser voice
 const NEG={on:false,e:null,busy:false,ctl:null,arrested:0};
 const NEG_NAMES=['Vince','Tommy','Dale','Nico','Marty','Ray','Sal','Frankie','Lou','Eddie'];
@@ -3036,7 +3038,7 @@ function openNegotiator(){
  const prev=NG.p;let p=negPick(NG_PROFILES);if(prev&&NG_PROFILES.length>1)while(p===prev)p=negPick(NG_PROFILES);NG.p=p;
  $('ngFace0').innerHTML=NG_SILH;$('ngName0').textContent=p.name;$('ngTag0').textContent=p.tag;$('ngWants0').textContent='Wants: '+p.demand;
  $('ngAi').textContent='Checking for the suspect AI...';
- ngCheckAI().then(ok=>{NG.ai=ok;$('ngAi').textContent=ok?'Suspect AI is on: say anything, he answers for real.':'Suspect AI is off, so he uses scripted lines. Start the Raon server (see README) for a real conversation.';});
+ ngCheckAI().then(ok=>{NG.ai=ok;$('ngAi').textContent=ok?'Suspect AI is on: say anything, he answers for real.':(HOSTED?'Suspect AI is off right now, so he uses scripted lines.':'Suspect AI is off, so he uses scripted lines. Start the Raon server (see README) for a real conversation.');});
 }
 function ngRingStart(){ngAC();ngPane('ngRing');ngFx();NGA.ring=true;ngRingLoop();setTimeout(()=>{if(NGA.ring)$('ngAnswer').focus();},50);}
 function ngRingLoop(){if(!NGA.ring)return;ngSfx('ring',.75);NGA.ringT=setTimeout(ngRingLoop,4200);}
@@ -3304,7 +3306,7 @@ async function ngMicSend(){
  try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
   const r=await fetch(TTS_URL+'/stt',{method:'POST',headers:{'Content-Type':type},body:blob,signal:ctl.signal});clearTimeout(to);
   if(!r.ok)throw new Error('stt '+r.status);text=String((await r.json()).text||'').trim();}
- catch(e){NGM.state='idle';ngMicUI();$('ngHands').checked=false;ngHear('Talking out loud needs the voice helper running (see README). Type instead.');return;}
+ catch(e){NGM.state='idle';ngMicUI();$('ngHands').checked=false;ngHear(HOSTED?'Talking out loud is not available right now. Type instead.':'Talking out loud needs the voice helper running (see README). Type instead.');return;}
  NGM.state='idle';ngMicUI();
  if(!NG.on||NG.res)return;
  if(!text||text.replace(/[^a-z]/gi,'').length<2){ngHear("Didn't catch that.");if($('ngHands').checked)setTimeout(ngAfterSpeech,600);return;}
