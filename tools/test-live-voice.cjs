@@ -1,0 +1,63 @@
+const {chromium}=require('playwright');
+const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process'),assert=require('node:assert/strict');
+const DIR=require('./voice-test-fixtures.cjs')(),origin='https://preview.sasta.ai',url=origin+'/hot-entry/?v=voice-2026-12-04.1';
+const sshHost=process.env.HOT_ENTRY_SSH||'root@69.62.70.205';
+const readAccess="python3 -c "+quote("from pathlib import Path; rows=Path('/etc/hot-entry/keys.env').read_text().splitlines(); print(next(x.split('=',1)[1].strip().strip(chr(34)).strip(chr(39)) for x in rows if x.startswith('HOT_ENTRY_ACCESS=')))");
+function quote(s){return "'"+s.replaceAll("'","'\\''")+"'";}
+const token=process.env.HOT_ENTRY_TEST_ACCESS||execFileSync('ssh',['-o','BatchMode=yes',sshHost,readAccess],{encoding:'utf8'}).trim();
+assert(/^[A-Za-z0-9_-]{16,}$/.test(token),'Private access value missing');
+const report={kind:'live services with a recorded speech fixture through browser MediaRecorder',physicalMicrophoneTested:false,physicalSpeakersTested:false,checks:[],network:[],errors:[]};
+let browser;
+function check(name,value){assert(value,name);report.checks.push(name);console.log('PASS '+name);}
+(async()=>{
+ browser=await chromium.launch({headless:process.env.HEADED!=='1',args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+path.join(DIR,'question.wav'),'--use-gl=angle','--use-angle=swiftshader']});
+ const ctx=await browser.newContext({permissions:['microphone'],viewport:{width:1280,height:900}});
+ await ctx.addCookies([{name:'he_access',value:token,domain:'preview.sasta.ai',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
+ const health=await ctx.request.get(origin+'/hot-entry-api/health');check('private session has access to live AI and voice services',health.ok());
+ const page=await ctx.newPage(),tts=[];
+ page.on('pageerror',e=>report.errors.push(e.message));
+ page.on('response',async r=>{
+  const p=new URL(r.url()).pathname;if(!p.startsWith('/hot-entry-api/'))return;
+  report.network.push({path:p,status:r.status()});
+  if(p.endsWith('/tts')&&r.ok()){try{const payload=r.request().postDataJSON();tts.push({payload,bytes:await r.body()});}catch(e){}}
+ });
+ await page.goto(url,{waitUntil:'networkidle'});
+ check('preview serves the updated build',(await page.locator('meta[name="hot-entry-build"]').getAttribute('content'))==='voice-2026-12-04.1');
+ await page.evaluate(()=>{window.__restoreRandom=Math.random;Math.random=()=>.99;});
+ await page.locator('#negBtn').click();await page.evaluate(()=>Math.random=window.__restoreRandom);
+ await page.locator('#ngCall').click();await page.locator('#ngAnswer').click();
+ await page.waitForTimeout(1000);
+ await page.locator('#ngIn').fill('What kind of helicopter do you want?');await page.locator('#ngSend').click();
+ await page.waitForFunction(()=>window.hotEntryVoiceReport().turns.some(t=>t.reply&&t.events.some(e=>e.stage==='playback-ended')),null,{timeout:60000});
+ const typed=await page.evaluate(()=>window.hotEntryVoiceReport().turns.find(t=>t.source==='typed'));
+ check('typed question is answered by real AI',typed.replySource==='ai');
+ check('typed reply supplies demand details',/helicopter|chopper/i.test(typed.reply)&&/bags|cash|money|room|seat|passenger/i.test(typed.reply));
+ check('typed answer actually plays through ElevenLabs',typed.voice==='elevenlabs'&&typed.spoken===typed.reply);
+ console.log('Typed answer: '+typed.reply);report.typed=typed;
+ const b=await page.locator('#ngMic').boundingBox();await page.mouse.move(b.x+20,b.y+20);await page.mouse.down();
+ await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).negotiator.microphone==='listen');
+ await page.waitForTimeout(12000);await page.mouse.up();
+ await page.waitForFunction(()=>window.hotEntryVoiceReport().turns.some(t=>t.source==='voice'&&t.events.some(e=>e.stage==='playback-ended')),null,{timeout:60000});
+ const voiced=await page.evaluate(()=>window.hotEntryVoiceReport().turns.find(t=>t.source==='voice'));
+ check('live Scribe captures more than the former 160-character limit',voiced.heard&&voiced.heard.length>160);
+ check('question at the end of the recording survives',/what kind of helicopter/i.test(voiced.heard));
+ check('full recognized words reach the conversation unchanged',voiced.sent===voiced.heard.replace(/\s+/g,' ').trim());
+ check('spoken question receives a real AI answer',voiced.replySource==='ai');
+ check('answer keeps the helicopter demand in context',/helicopter|chopper|civilian|room|bags|cash|seats|passengers/i.test(voiced.reply));
+ check('AI answer starts and finishes playing through ElevenLabs',voiced.voice==='elevenlabs'&&voiced.spoken===voiced.reply&&voiced.playback==='ended');
+ console.log('Recognized: '+voiced.heard);console.log('Spoken answer: '+voiced.reply);report.voiced=voiced;
+ const clip=[...tts].reverse().find(x=>x.payload.text.endsWith(voiced.reply));assert(clip,'Reply audio not captured');
+ fs.writeFileSync(path.join(DIR,'live-reply.mp3'),clip.bytes);
+ const verify=await ctx.request.post(origin+'/hot-entry-api/stt',{headers:{'Content-Type':'audio/mpeg'},data:clip.bytes,timeout:45000});
+ check('generated reply audio is valid speech',verify.ok());
+ const audioText=(await verify.json()).text;report.audioTranscription=audioText;
+ const words=s=>s.toLowerCase().replace(/\b2\b/g,'two').replace(/\b3\b/g,'three').replace(/\b5\b/g,'five').replace(/[^a-z0-9 ]/g,'').split(/\s+/).filter(Boolean);
+ const expected=words(voiced.reply),heard=new Set(words(audioText)),overlap=expected.filter(x=>heard.has(x)).length/expected.length;
+ check('independent transcription matches the displayed AI answer',overlap>.65);
+ check('no game JavaScript errors occurred',report.errors.length===0);
+ await page.screenshot({path:path.join(DIR,'live-conversation.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(DIR,'live-mobile.png'),fullPage:true});
+ report.build=await page.locator('meta[name="hot-entry-build"]').getAttribute('content');report.finishedAt=new Date().toISOString();
+ fs.writeFileSync(path.join(DIR,'live-results.json'),JSON.stringify(report,null,2));
+ console.log(JSON.stringify({passed:report.checks.length,heardCharacters:voiced.heard.length,reply:voiced.reply,audioText,report:path.join(DIR,'live-results.json')}));
+})().catch(e=>{report.failure=e.message;fs.writeFileSync(path.join(DIR,'live-results.json'),JSON.stringify(report,null,2));console.error(e);process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();});

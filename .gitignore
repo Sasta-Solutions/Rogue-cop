@@ -1,1 +1,5 @@
 tools/raw_neg/
+
+output/voice-tests/
+
+node_modules/

@@ -131,3 +131,32 @@ port). The helper only answers the game itself, not other websites. A line takes
 quarter second to start and uses roughly 0.5 ElevenLabs credits per character, so a full
 conversation with one suspect is about 400 credits. If the helper is off, the game goes back to
 the browser voice.
+
+
+### Checking the complete voice conversation
+
+The preview identifies its build with the hot-entry-build meta tag. The page exposes
+hotEntryVoiceReport() for an in-memory report: what was recognized, what was submitted,
+whether the answer came from AI or the script, and whether playback started and finished.
+The report contains no access cookies or API keys. Reloading the page clears it.
+
+- Spoken and typed lines can contain up to 2,000 characters; longer lines get an explicit warning.
+- Recording/transcription locks the other inputs. A line arriving during an AI request is queued.
+- Interrupting cancels queued and loading speech as well as playing speech.
+- If playback is blocked, **Play reply** lets the player retry it.
+- **AI conversation** / **Scripted conversation** shows which kind of reply was actually used.
+
+Unit regressions: node tools/test-hold-to-talk.cjs and node tools/test-negotiator-dialogue.cjs.
+
+Browser regressions need Playwright (npm install --no-save --package-lock=false playwright;
+npx playwright install chromium) and ffmpeg. Start a static server on port 8891, then run
+node tools/test-voice-browser.cjs. These use real browser recording/playback with simulated
+service replies to check cancellation, input locking and recovery.
+
+node tools/test-live-voice.cjs tests the authenticated preview with real speech-to-text, AI
+and voice services. It uses synthetic officer speech in tools/fixtures/ through Chromium's
+test microphone device; it does not prove a physical microphone or speakers work.
+Supply the private session access value through HOT_ENTRY_TEST_ACCESS, or use existing SSH
+access selected by HOT_ENTRY_SSH. Credentials are never written into the test report.
+HOT_ENTRY_TEST_DIR selects where screenshots, WAV files and reports go (default: ignored
+output/voice-tests/). Live checks consume normal service credits.
