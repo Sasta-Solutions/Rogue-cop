@@ -253,7 +253,44 @@ kbd{font-family:var(--mono);font-size:11px;color:var(--fg);border:1px solid var(
 #ngScore .tot{border-top:1px solid var(--line);padding-top:8px;margin-top:2px;font-weight:600;color:var(--fg);font-size:16px}
 #ng .best{font-size:12px;color:var(--dim)}
 .btn.blue{background:var(--blue);color:#06101f}.btn.blue:hover{background:#86c0ff}
-@media (max-width:620px){#ngPicks{grid-template-columns:minmax(0,1fr)}#ng .meters{gap:10px}}
+#ng .pane{position:relative;z-index:1}
+#ngFx{position:fixed;inset:0;pointer-events:none;z-index:0;--lt:.2;--vg:0}
+#ngFx .r,#ngFx .b{position:absolute;top:-35%;width:75%;height:90%;opacity:.15;mix-blend-mode:screen}
+#ngFx .r{left:-20%;background:radial-gradient(closest-side,rgba(255,40,40,var(--lt)),transparent);animation:ngR 1.1s infinite}
+#ngFx .b{right:-20%;background:radial-gradient(closest-side,rgba(50,120,255,var(--lt)),transparent);animation:ngB 1.1s infinite}
+@keyframes ngR{0%,40%{opacity:1}50%,100%{opacity:.12}}@keyframes ngB{0%,40%{opacity:.12}50%,100%{opacity:1}}
+#ngFx .vig{position:absolute;inset:0;box-shadow:inset 0 0 180px 50px rgba(255,30,20,var(--vg));transition:box-shadow .8s}
+#ngFx.hot .vig{animation:ngPulse .85s ease-in-out infinite}
+@keyframes ngPulse{50%{box-shadow:inset 0 0 120px 30px rgba(255,30,20,calc(var(--vg)*.45))}}
+#ngFx .flash{position:absolute;inset:0;opacity:0}
+#ngFx .flash.good{animation:ngFlash 1.1s ease-out;background:rgba(95,226,140,.28)}#ngFx .flash.bad{animation:ngFlash 1.1s ease-out;background:rgba(255,60,50,.32)}
+@keyframes ngFlash{0%{opacity:1}100%{opacity:0}}
+#ng.shake .pane{animation:ngShake .5s}
+@keyframes ngShake{20%{transform:translate(-8px,3px)}40%{transform:translate(7px,-4px)}60%{transform:translate(-5px,2px)}80%{transform:translate(3px,-1px)}}
+#ngRing .ringbox{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:8vh 0 4vh}
+#ngRing .phone{width:120px;height:120px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;animation:ngRingPulse 1.4s infinite}
+#ngRing .phone svg{width:54px;height:54px;fill:#062012;animation:ngWiggle 1.4s infinite}
+@keyframes ngRingPulse{0%{box-shadow:0 0 0 0 rgba(95,226,140,.55)}70%{box-shadow:0 0 0 34px rgba(95,226,140,0)}100%{box-shadow:0 0 0 0 rgba(95,226,140,0)}}
+@keyframes ngWiggle{0%,30%,100%{transform:rotate(0)}5%,15%,25%{transform:rotate(-14deg)}10%,20%{transform:rotate(14deg)}}
+#ngRing .nm{font-size:44px}
+#ngRing .btn{align-self:center;background:var(--green);color:#062012;font-size:26px;padding:14px 40px;margin-top:10px}
+#ngOnCall{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);display:flex;align-items:center;gap:6px}
+#ngOnCall::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 1.1s steps(2) infinite}
+#ngWave{flex:0 0 38%;max-width:220px;height:44px}
+#ngMicRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#ngMic{--lv:0;position:relative;display:flex;align-items:center;gap:10px;font:inherit;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;
+  background:rgba(255,90,79,.14);color:var(--fg);border:1px solid rgba(255,90,79,.6);border-radius:40px;padding:10px 20px 10px 14px}
+#ngMic .dot{width:26px;height:26px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 calc(var(--lv)*16px) rgba(255,90,79,.35);transition:box-shadow .08s}
+#ngMic .dot svg{width:14px;height:14px;fill:#fff}
+#ngMic b{font-family:var(--display);font-weight:900;font-size:20px;letter-spacing:.08em;text-transform:uppercase}
+#ngMic small{font-size:11px;color:var(--dim)}
+#ngMic.listen{background:rgba(255,90,79,.32);border-color:var(--red)}#ngMic.stt{background:rgba(255,191,60,.16);border-color:var(--amber)}#ngMic.stt .dot{background:var(--amber)}
+#ngMic:disabled{opacity:.45;cursor:default}
+#ngMicRow label{display:flex;align-items:center;gap:6px;font-size:12px;color:#c4cfe3;cursor:pointer}
+#ngMicRow input{accent-color:var(--red);width:16px;height:16px}
+#ngHear{font-size:13px;color:var(--dim);font-style:italic;min-width:0;flex:1}
+#ng .ft .snd{color:var(--fg)}
+@media (max-width:620px){#ngPicks{grid-template-columns:minmax(0,1fr)}#ng .meters{gap:10px}#ngWave{display:none}}
 </style>
 
 <div id="stage"></div>
@@ -362,6 +399,7 @@ kbd{font-family:var(--mono);font-size:11px;color:var(--fg);border:1px solid var(
   </div>
 </div>
 <div id="ng" hidden>
+  <div id="ngFx" aria-hidden="true"><div class="r"></div><div class="b"></div><div class="vig"></div><div class="flash"></div></div>
   <div class="pane" id="ngBrief">
     <div class="eyebrow">Negotiator · First Mutual Bank</div>
     <h1>Stand<em>off</em></h1>
@@ -374,14 +412,24 @@ kbd{font-family:var(--mono);font-size:11px;color:var(--fg);border:1px solid var(
       <li><b>Win:</b> get all 3 hostages out and talk him into surrendering.</li>
     </ul>
     <div class="aiNote" id="ngAi"></div>
-    <div class="row"><button class="btn" id="ngCall" type="button">Pick up the phone</button><button class="btn ghost" id="ngBack" type="button">Back</button></div>
+    <div class="row"><button class="btn" id="ngCall" type="button">Take the call</button><button class="btn ghost" id="ngBack" type="button">Back</button></div>
+  </div>
+  <div class="pane" id="ngRing" hidden>
+    <div class="ringbox">
+      <div class="phone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></div>
+      <div class="eyebrow">Incoming call</div>
+      <div class="nm">First Mutual Bank</div>
+      <div class="tg">Line 1 · from inside the bank</div>
+      <button class="btn" id="ngAnswer" type="button">Answer</button>
+    </div>
   </div>
   <div class="pane" id="ngTalk" hidden>
     <div class="top">
       <div><div class="place">First Mutual Bank</div><div class="hs" id="ngHs"></div></div>
+      <div id="ngOnCall">On call 00:00</div>
       <div class="clk"><b id="ngClock">10:00</b><span>until SWAT goes in</span></div>
     </div>
-    <div class="who"><div class="face" id="ngFace"></div><div style="min-width:0;flex:1"><div class="nm" id="ngName"></div><div class="tg" id="ngTag"></div></div></div>
+    <div class="who"><div class="face" id="ngFace"></div><div style="min-width:0;flex:1"><div class="nm" id="ngName"></div><div class="tg" id="ngTag"></div></div><canvas id="ngWave" width="220" height="44" aria-hidden="true"></canvas></div>
     <p id="ngLine" aria-live="polite"></p>
     <div class="meters">
       <div class="mt"><div class="lb"><span>Trust</span><b id="ngTrustD"></b></div><div class="tr"><i id="ngTrust"></i></div></div>
@@ -389,9 +437,11 @@ kbd{font-family:var(--mono);font-size:11px;color:var(--fg);border:1px solid var(
     </div>
     <div id="ngIntel" hidden></div>
     <div id="ngPicks"></div>
+    <div id="ngMicRow"><button id="ngMic" type="button" aria-label="Hold to talk"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg></span><span><b>Hold to talk</b><br><small>or hold Space</small></span></button>
+      <label><input type="checkbox" id="ngHands"> Hands-free: just talk</label><span id="ngHear" aria-live="polite"></span></div>
     <form id="ngForm" autocomplete="off"><input id="ngIn" maxlength="160" placeholder="Or say it in your own words"><button class="btn" type="submit" id="ngSend">Say</button></form>
     <div id="ngLog"></div>
-    <div class="ft"><div id="ngProms"><span>Promises: none yet</span></div><button type="button" id="ngQuit">Hang up</button></div>
+    <div class="ft"><div id="ngProms"><span>Promises: none yet</span></div><span><button type="button" id="ngSnd" class="snd">Sound on</button> <button type="button" id="ngQuit">Hang up</button></span></div>
   </div>
   <div class="pane" id="ngEnd" hidden>
     <div class="eyebrow" id="ngEndEye">After action</div>
@@ -2856,7 +2906,7 @@ window.addEventListener('error',ev=>showErr(ev.error||ev.message));
 const NG_SILH='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="19" r="11"/><path d="M4 52c0-13 10-21 22-21s22 8 22 21z"/></svg>';
 const NG_PERSON='<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="6" r="4"/><path d="M3 21c0-5 3.6-8 8-8s8 3 8 8z"/></svg>';
 const NG_PROFILES=[
- {name:'Ray Kowalski',first:'Ray',tag:'Hothead',v:'IRHApOXLvnW57QJPQH2P',tension:62,
+ {name:'Ray Kowalski',first:'Ray',tag:'Hothead',tags:{hi:'[angry, shouting]',mid:'[tense, gruff]',lo:'[tired, quieter]'},v:'IRHApOXLvnW57QJPQH2P',tension:62,
   d:'a proud, short-fused man who hates being talked down to. He was laid off from the steel mill in March and is broke and desperate.',
   demand:'a getaway car',dl:'a getaway car',trap:'I\'ll get you that car, Ray. Just send one person out first.',
   secret:'Today is your daughter Lily\'s eighth birthday. Since the divorce two years ago you have not been allowed to see her. Seeing her again is what you really care about.',
@@ -2871,7 +2921,7 @@ const NG_PROFILES=[
    broken:'Where\'s my car? You lied to me! You\'re all the same!',
    release:'Fine. One of them can go. Just one. Don\'t make me regret it.',
    surrender:'Okay. I\'m putting it down. I\'m coming out. Tell Lily I\'m sorry.',fire:'That\'s it! I\'m done talking!'}},
- {name:'Danny Reyes',first:'Danny',tag:'Nervous first-timer',v:'kWjdIkuzqBCnHbyAOYlF',tension:50,
+ {name:'Danny Reyes',first:'Danny',tag:'Nervous first-timer',tags:{hi:'[panicked, voice shaking]',mid:'[nervous, fast]',lo:'[shaky, quiet]'},v:'kWjdIkuzqBCnHbyAOYlF',tension:50,
   d:'a scared 22-year-old with no record who is in way over his head and panics easily.',
   demand:'forty thousand dollars in cash',dl:'cash',trap:'Okay Danny, I\'ll get you the money. Send one person out.',
   secret:'You owe forty thousand dollars to a loan shark, and his men threatened your mother. You did this to protect her.',
@@ -2886,7 +2936,7 @@ const NG_PROFILES=[
    broken:'Where\'s the money? You said you\'d get it! You lied!',
    release:'Okay. Okay. You can go. Go! Before I change my mind.',
    surrender:'Okay. I\'m putting it down. Please don\'t shoot me. I\'m coming out.',fire:'Get back! Everybody get back!'}},
- {name:'Walt Becker',first:'Walt',tag:'Exhausted',v:'fbIG6gEosVIM95R5qOna',tension:44,
+ {name:'Walt Becker',first:'Walt',tag:'Exhausted',tags:{hi:'[bitter, raised voice]',mid:'[weary, bitter]',lo:'[tired, soft]'},v:'fbIG6gEosVIM95R5qOna',tension:44,
   d:'a 63-year-old retired bus driver, worn out, bitter and quietly heartbroken. He is angry at the bank, not at the people inside.',
   demand:'a TV reporter, so the whole city hears what this bank did to him',dl:'no charges',trap:'I\'ll get you out of here clean, Walt. No charges. Just let one go.',
   secret:'The bank took your house last month while your wife Ellen was in the hospital. You just want someone to listen.',
@@ -2901,7 +2951,7 @@ const NG_PROFILES=[
    broken:'No charges, you said. That was a lie, wasn\'t it? Of course it was.',
    release:'Go on, miss. Go home. I\'m sorry you got caught up in this.',
    surrender:'Alright. Alright, son. I\'m done. I\'m coming out. Will you take me to see Ellen?',fire:'Then this ends the hard way!'}},
- {name:'Marco Salvi',first:'Marco',tag:'Loyal to the crew',v:'QzTKubutNn9TjrB7Xb2Q',tension:56,
+ {name:'Marco Salvi',first:'Marco',tag:'Loyal to the crew',tags:{hi:'[cold, menacing]',mid:'[calm, suspicious]',lo:'[measured, softer]'},v:'QzTKubutNn9TjrB7Xb2Q',tension:56,
   d:'a 35-year-old career robber, sharp and suspicious, who thinks every cop is running a trick.',
   demand:'a helicopter on the roof',dl:'a helicopter',trap:'Alright Marco, you\'ll get the helicopter. Let one go and I\'ll make the call.',
   secret:'Your little brother Joey is the getaway driver, waiting two blocks away. You want him to walk away clean more than anything.',
@@ -2947,7 +2997,7 @@ function ngClean(s){ // a small model can ramble or read out its action names: k
  return out.join(' ')||'...';}
 const ngClamp=v=>Math.max(0,Math.min(100,v));
 const ngF=s=>s.replace(/\{f\}/g,NG.p.first);
-function ngPane(id){['ngBrief','ngTalk','ngEnd'].forEach(x=>{$(x).hidden=x!==id;});}
+function ngPane(id){['ngBrief','ngRing','ngTalk','ngEnd'].forEach(x=>{$(x).hidden=x!==id;});}
 function ngPickLine(key){const p=NG.p,a=p.L[key];const fresh=a.filter(x=>!NG.used[x]);const l=negPick(fresh.length?fresh:a);NG.used[l]=1;return l;}
 function ngMoodFace(){const t=NG.tension,f=$('ngFace');f.className='face'+(t>=65?' hot':t<=35?' calm':'');}
 function ngMeters(dTrust,dTension){
@@ -2976,7 +3026,7 @@ function ngPicks(){
   const b=document.createElement('button');b.type='button';const bl=document.createElement('b');bl.textContent=l;const sp=document.createElement('span');sp.textContent='"'+t+'"';b.append(bl,sp);
   b.addEventListener('click',()=>ngSay(t,k));box.appendChild(b);});
 }
-function ngBusy(b){NG.busy=b;$('ngIn').disabled=b;$('ngSend').disabled=b;document.querySelectorAll('#ngPicks button').forEach(x=>{x.disabled=b;});if(!b)setTimeout(()=>{if(NG.on&&!NG.res)$('ngIn').focus();},20);}
+function ngBusy(b){NG.busy=b;$('ngIn').disabled=b;$('ngSend').disabled=b;$('ngMic').disabled=b&&NGM.state==='idle';document.querySelectorAll('#ngPicks button').forEach(x=>{x.disabled=b;});if(!b&&!$('ngHands').checked&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>{if(NG.on&&!NG.res)$('ngIn').focus();},20);}
 async function ngCheckAI(){
  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),1500);
  try{const r=await fetch(NEG_URL+'/health',{signal:ctl.signal});return r.ok;}catch(e){return false;}finally{clearTimeout(to);}
@@ -2988,14 +3038,17 @@ function openNegotiator(){
  $('ngAi').textContent='Checking for the suspect AI...';
  ngCheckAI().then(ok=>{NG.ai=ok;$('ngAi').textContent=ok?'Suspect AI is on: say anything, he answers for real.':'Suspect AI is off, so he uses scripted lines. Start the Raon server (see README) for a real conversation.';});
 }
+function ngRingStart(){ngAC();ngPane('ngRing');ngFx();NGA.ring=true;ngRingLoop();setTimeout(()=>{if(NGA.ring)$('ngAnswer').focus();},50);}
+function ngRingLoop(){if(!NGA.ring)return;ngSfx('ring',.75);NGA.ringT=setTimeout(ngRingLoop,4200);}
 function ngStart(){
- const p=NG.p;introPrime();
+ const p=NG.p;introPrime();NGA.ring=false;clearTimeout(NGA.ringT);ngSfxStop('ring');ngSfx('pickup',.9);ngBeds(true);NG.callT0=performance.now();
  Object.assign(NG,{on:true,busy:false,trust:15,tension:p.tension,time:600,turn:0,out:0,lastRel:-9,secret:false,secretT:0,proms:[],msgs:[],used:{},intel:0,res:null,last:null,lastKind:null,streak:0,said:{}});
  ngPane('ngTalk');$('ngFace').innerHTML=NG_SILH;$('ngName').textContent=p.name;$('ngTag').textContent=p.tag+' · wants '+p.demand;
  $('ngLog').innerHTML='';$('ngIntel').hidden=true;$('ngIn').value='';
  ngHostages();ngClock();ngMeters(0,0);ngPromsUI();
- const open=p.L.open;NG.used[open]=1;$('ngLine').className='';$('ngLine').textContent='"'+open+'"';ngLog('him',open,p.first);negVoice(open,p.v);
- ngPicks();ngBusy(false);
+ const open=p.L.open;NG.used[open]=1;$('ngLine').className='';ngType(open);ngLog('him',open,p.first);
+ setTimeout(()=>{if(NG.on&&!NG.res)ngQueue({text:open,voice:p.v,tags:ngTags('open')});},700);
+ ngPicks();ngBusy(false);ngFx();ngSound(NGA.on);ngHear('Hold the red button (or Space) and talk, or type.');requestAnimationFrame(ngWave);
 }
 function ngSituation(flags){
  const inside=NG.total-NG.out,tr=NG.trust,te=NG.tension;
@@ -3068,7 +3121,8 @@ async function ngSay(raw,kind){
  if(!r)r=ngScript(tone,flags);
  let say=ngClean(r.say).replace(/\b(bull)?shit\w*|\bfuck\w*|\bbitch\w*|\bbastard\w*/gi,'--');
  if(r.user){NG.msgs.push({role:'user',content:r.user},{role:'assistant',content:say});}
- NG.tension+=r.mood==='calmer'?-10:r.mood==='angrier'?10:0;NG.trust+=r.mood==='calmer'?6:r.mood==='angrier'?-4:0;
+ // a small model leans angry; his anger only counts in full when you were rude, and keeping him talking slowly calms him
+ const rude=tone>0;NG.tension+=(r.mood==='calmer'?-10:r.mood==='angrier'?(rude?10:4):0)+(rude?0:-2);NG.trust+=r.mood==='calmer'?6:r.mood==='angrier'?(rude?-4:-1):0;
  NG.trust=ngClamp(NG.trust);NG.tension=ngClamp(NG.tension);
  // the game's rules decide what actually happens
  let act='keep';
@@ -3078,21 +3132,22 @@ async function ngSay(raw,kind){
  else if(r.action==='open_fire'&&NG.tension>=85)act='fire';
  const modelAct={surrender:'surrender',release_hostage:'release',open_fire:'fire'}[r.action]||'keep';
  if(act!=='keep'&&(act!==modelAct||(act!=='fire'&&/\b(no|not|never|won'?t|don'?t|can'?t|nope)\b/i.test(say))))say=p.L[act]; // words must match what happens
- $('ngLine').className='';$('ngLine').textContent='"'+say+'"';ngLog('him',say,p.first);negVoice(say,p.v);
+ $('ngLine').className='';ngType(say);ngLog('him',say,p.first);ngQueue({text:say,voice:p.v,tags:ngTags(act,flags)});ngFx();
  ngMeters(NG.trust-t0,NG.tension-e0);
- if(flags.secretNow)ngBanner('big','Breakthrough','You found what '+p.first+' really cares about. Trust jumped.');
- else if(flags.broken)ngBanner('bad','Broken promise','You promised '+flags.broken+' and couldn\'t deliver. He knows you lied.');
- else if(flags.kept)ngBanner('big','Promise kept',flags.keptMsg);
- else if((NG.turn>=2&&NG.intel<1)||(NG.turn>=4&&NG.intel<2)){NG.intel++;ngBanner('','Dispatch',p.intel[NG.intel-1]);}
- if(act==='release'){NG.out++;NG.lastRel=NG.turn;ngHostages();ngLog('sys','A hostage walks out the front door. '+(NG.total-NG.out)+' still inside.');}
- if(act==='surrender'){ngBusy(true);ngLog('sys',p.first+' puts the weapon down. Everyone walks out.');setTimeout(()=>ngEnd('surrender'),2600);return;}
- if(act==='fire'){ngBusy(true);ngLog('sys','Shots fired inside the bank.');setTimeout(()=>ngEnd('fire'),2200);return;}
+ if(flags.secretNow){ngBanner('big','Breakthrough','You found what '+p.first+' really cares about. Trust jumped.');ngSfx('sting_break',.8);ngFlash('good');}
+ else if(flags.broken){ngBanner('bad','Broken promise','You promised '+flags.broken+' and couldn\'t deliver. He knows you lied.');ngSfx('sting_bad',.8);ngFlash('bad');}
+ else if(flags.kept){ngBanner('big','Promise kept',flags.keptMsg);ngRadio(flags.keptMsg);}
+ else if((NG.turn>=2&&NG.intel<1)||(NG.turn>=4&&NG.intel<2)){NG.intel++;ngBanner('','Dispatch',p.intel[NG.intel-1]);ngRadio(p.intel[NG.intel-1]);}
+ if(act==='release'){NG.out++;NG.lastRel=NG.turn;ngHostages();ngLog('sys','A hostage walks out the front door. '+(NG.total-NG.out)+' still inside.');setTimeout(()=>{ngSfx('door_out',.7);ngSfx('release',.55);ngFlash('good');},900);}
+ if(act==='surrender'){ngBusy(true);ngLog('sys',p.first+' puts the weapon down. Everyone walks out.');ngWhenQuiet(()=>ngEnd('surrender'),600);return;}
+ if(act==='fire'){ngBusy(true);ngWhenQuiet(()=>{ngLog('sys','Shots fired inside the bank.');ngSfx('shots',1);ngFlash('bad');ngShake();setTimeout(()=>ngEnd('fire'),1700);},200);return;}
  if(NG.out>=NG.total&&!ngCanSurrender())ngLog('sys','All the hostages are out. Now talk him into giving up.');
- if(NG.time<=0){ngBusy(true);setTimeout(()=>ngEnd('swat'),1800);return;}
+ if(NG.time<=0){ngBusy(true);ngWhenQuiet(()=>{ngSfx('breach',1);ngShake();setTimeout(()=>ngEnd('swat'),1600);},300);return;}
  ngPicks();ngBusy(false);
 }
 function ngEnd(how){
- if(NG.res)return;NG.res=how;ttsStop();try{NG.ctl&&NG.ctl.abort();}catch(x){}
+ if(NG.res)return;NG.res=how;ngStopSpeech();ngMicHalt();try{NG.ctl&&NG.ctl.abort();}catch(x){}
+ ngBeds(false);if(how==='quit')ngSfx('hangup',.8);setTimeout(()=>ngSfx(how==='surrender'?'sting_win':'sting_lose',.9),how==='quit'?1200:300);
  const p=NG.p;if(how==='surrender')NG.out=NG.total;
  const kept=NG.proms.filter(x=>x.state==='kept').length,broken=NG.proms.filter(x=>x.state==='broken'||(!x.ok&&how==='surrender')).length;
  const rows=[];let tot=0;const add=(l,v)=>{rows.push([l,v]);tot+=v;};
@@ -3119,12 +3174,160 @@ function ngEnd(how){
  if(how!=='surrender')ngHostages(how==='fire');
  ngPane('ngEnd');
 }
-function ngClose(){NG.on=false;NG.res=NG.res||'quit';ttsStop();try{NG.ctl&&NG.ctl.abort();}catch(x){}$('ng').hidden=true;showLobby();}
+function ngClose(){NG.on=false;NG.res=NG.res||'quit';NGA.ring=false;clearTimeout(NGA.ringT);ngSfxStop('ring');ngStopSpeech();ngMicHalt(true);ngBeds(false);try{NG.ctl&&NG.ctl.abort();}catch(x){}$('ng').hidden=true;showLobby();}
+
+/* ---------- Negotiator sound: music that follows the tension, effects, and voices on a phone line ---------- */
+const NG_DISPATCH='EXAVITQu4vr4xnSDxMaL'; // Sarah, read through a radio filter
+const NGA={on:true,ac:null,el:{},beds:false,lv:{},ring:false,ringT:0,mixT:0};
+try{NGA.on=localStorage.getItem('hotEntryNegSound')!=='off';}catch(e){}
+function ngAC(){if(!NGA.ac){try{NGA.ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(NGA.ac&&NGA.ac.state==='suspended')NGA.ac.resume();return NGA.ac;}
+function ngEl(n,loop){let a=NGA.el[n];if(!a){a=new Audio('audio/negotiator/'+n+'.mp3');a.preload='auto';a.loop=!!loop;NGA.el[n]=a;}return a;}
+function ngSfx(n,v){if(!NGA.on)return;try{const a=n==='ring'?ngEl('ring'):new Audio('audio/negotiator/'+n+'.mp3');a.currentTime=0;a.volume=Math.min(1,v==null?.8:v);a.play().catch(()=>{});}catch(e){}}
+function ngSfxStop(n){const a=NGA.el[n];if(a){a.pause();a.currentTime=0;}}
+function ngBeds(on){
+ NGA.beds=on;const L=['music_calm','music_tense','amb_street','heartbeat'];
+ if(on){L.forEach(n=>{const a=ngEl(n,true);a.volume=0;NGA.lv[n]=0;if(NGA.on)a.play().catch(()=>{});});clearInterval(NGA.mixT);NGA.mixT=setInterval(ngMix,100);}
+}
+function ngMix(){ // calm and tense beds share a key and tempo, so the mix can slide between them
+ const t=NG.tension,k=Math.max(0,Math.min(1,(t-30)/45)),talk=NGV.speaking?.42:1,m=NGA.on&&NGA.beds?1:0;
+ const want={music_calm:.5*(1-k)*talk*m,music_tense:.55*k*talk*m,amb_street:.22*(NGV.speaking?.6:1)*m,heartbeat:t>=70?Math.min(.75,(t-70)/30*.75+.2)*m:0};
+ let alive=false;
+ for(const n in want){const a=ngEl(n,true),v=NGA.lv[n]=(NGA.lv[n]||0)+(want[n]-(NGA.lv[n]||0))*(NGA.beds?.12:.08);
+  a.volume=Math.max(0,Math.min(1,v));if(v>.003){alive=true;if(a.paused&&NGA.on)a.play().catch(()=>{});}else if(!NGA.beds&&!a.paused)a.pause();}
+ if(!NGA.beds&&!alive)clearInterval(NGA.mixT);
+}
+function ngSound(on){NGA.on=on;try{localStorage.setItem('hotEntryNegSound',on?'on':'off');}catch(e){}$('ngSnd').textContent=on?'Sound on':'Sound off';
+ if(!on){Object.values(NGA.el).forEach(a=>a.pause());}else if(NGA.beds)ngBeds(true);}
+function ngFx(){const f=$('ngFx'),t=NG.tension||40;f.style.setProperty('--lt',(.22+t*.005).toFixed(2));f.style.setProperty('--vg',t>=60?((t-60)/40*.55).toFixed(2):'0');f.classList.toggle('hot',t>=70);}
+function ngFlash(kind){const f=document.querySelector('#ngFx .flash');f.className='flash';void f.offsetWidth;f.className='flash '+kind;}
+function ngShake(){const g=$('ng');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');}
+function ngType(txt){ // the line types out as he says it
+ const el=$('ngLine');clearInterval(NGA.typeT);let i=0;el.textContent='"';
+ NGA.typeT=setInterval(()=>{i=Math.min(txt.length,i+2);el.textContent='"'+txt.slice(0,i)+(i>=txt.length?'"':'');if(i>=txt.length)clearInterval(NGA.typeT);},45);
+}
+function ngTags(act,flags){ // delivery notes for the expressive voice, from what the game knows
+ const p=NG.p,t=NG.tension;flags=flags||{};
+ if(act==='fire')return '[shouting, furious]';if(act==='surrender')return '[exhausted, quiet, relieved]';if(act==='release')return '[reluctant, tense]';
+ if(act==='open')return p.tags.hi;if(flags.broken)return '[furious, betrayed]';if(flags.secretNow)return '[voice breaking, quiet]';
+ return t>=70?p.tags.hi:t>=45?p.tags.mid:p.tags.lo;
+}
+const NGV={speaking:false,el:null,ctl:null,res:null,an:null,list:[],busy:false};
+function ngQueue(it){NGV.list.push(it);if(!NGV.busy)ngNext();}
+async function ngNext(){
+ const it=NGV.list.shift();if(!it||!NG.on){NGV.busy=false;ngAfterSpeech();return;}
+ NGV.busy=true;if(it.radio){ngSfx('radio',.7);await new Promise(r=>setTimeout(r,450));}
+ await ngSpeak(it);if(it.radio)ngSfx('radio',.5);ngNext();
+}
+function ngRadio(txt){ngQueue({text:txt,voice:NG_DISPATCH,tags:'[calm, professional]',radio:true});}
+function ngWhenQuiet(cb,after){const go=()=>{if(NGV.busy||NGV.list.length)return setTimeout(go,200);setTimeout(cb,after||0);};setTimeout(go,150);}
+function ngStopSpeech(){NGV.list.length=0;const r=NGV.res;NGV.res=null;try{NGV.ctl&&NGV.ctl.abort();}catch(x){}NGV.ctl=null;
+ if(NGV.el){try{NGV.el.pause();URL.revokeObjectURL(NGV.el.src);}catch(x){}NGV.el=null;}try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(x){}NGV.speaking=false;NGV.an=null;if(r)r();}
+function ngRoute(a,radio){ // a phone line (or a police radio): thin, band-limited, a little gritty
+ const ac=ngAC();if(!ac)return;try{
+  const src=ac.createMediaElementSource(a),hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),sh=ac.createWaveShaper(),g=ac.createGain(),an=ac.createAnalyser();
+  hp.type='highpass';hp.frequency.value=radio?550:300;lp.type='lowpass';lp.frequency.value=radio?2700:3500;
+  const c=new Float32Array(256),k=radio?6:2.5;for(let i=0;i<256;i++){const x=i/128-1;c[i]=Math.tanh(k*x)/Math.tanh(k);}sh.curve=c;
+  g.gain.value=radio?.8:1.15;an.fftSize=512;src.connect(hp);hp.connect(lp);lp.connect(sh);sh.connect(g);g.connect(an);an.connect(ac.destination);NGV.an=an;
+ }catch(e){NGV.an=null;}
+}
+function ngSpeak(it){return new Promise(res=>{
+ NGV.res=res;NGV.speaking=true;
+ const done=()=>{if(NGV.res!==res)return;NGV.res=null;NGV.speaking=false;NGV.an=null;res();};
+ const local=()=>{ // no voice helper: the browser's own voice, or just a pause to read
+  try{const ss=window.speechSynthesis;if(ss&&NGA.on&&!it.radio){if(!VOICE)pickVoice();const u=new SpeechSynthesisUtterance(it.text);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang;}u.pitch=.9;u.rate=1.05;u.onend=done;u.onerror=done;ss.cancel();ss.speak(u);setTimeout(done,it.text.length*90+3000);return;}}catch(e){}
+  setTimeout(done,Math.min(4000,900+it.text.length*35));};
+ if(!NGA.on||Date.now()<TTS.downUntil){local();return;}
+ (async()=>{
+  const ctl=new AbortController();NGV.ctl=ctl;const to=setTimeout(()=>ctl.abort(),12000);
+  const ask=(model,text)=>fetch(TTS_URL+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify({text,voice:it.voice,model})});
+  try{
+   let r=await ask('eleven_v3',(it.tags?it.tags+' ':'')+it.text);
+   if(r.status===502)r=await ask('eleven_flash_v2_5',it.text); // expressive model busy: the fast one
+   if(!r.ok)throw new Error('voice helper '+r.status);
+   const b=await r.blob();clearTimeout(to);if(NGV.res!==res)return;NGV.ctl=null;
+   const a=new Audio(URL.createObjectURL(b));NGV.el=a;ngRoute(a,it.radio);
+   a.onended=()=>{try{URL.revokeObjectURL(a.src);}catch(x){}if(NGV.el===a)NGV.el=null;done();};a.onerror=a.onended;
+   a.play().catch(a.onended);
+  }catch(e){clearTimeout(to);if(NGV.res!==res)return;NGV.ctl=null;if(!(e instanceof Error&&/ 4\d\d$/.test(e.message)))TTS.downUntil=Date.now()+60000;local();}
+ })();
+});}
+function ngWave(){ // his voice as a live waveform; flat when the line is quiet
+ if(!NG.on){return;}requestAnimationFrame(ngWave);
+ const c=$('ngWave');if(!c||c.offsetParent===null)return;const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+ g.lineWidth=2;g.strokeStyle=NG.tension>=65?'#ff5a4f':NG.tension<=35?'#5fe28c':'#ffbf3c';g.beginPath();
+ const an=NGV.an;let d=null;if(an){d=new Uint8Array(an.fftSize);an.getByteTimeDomainData(d);}
+ for(let x=0;x<=W;x+=2){let y;if(d){y=(d[Math.floor(x/W*(d.length-1))]-128)/128*H*.9;}else if(NGV.speaking){y=Math.sin(x*.25+performance.now()*.02)*Math.random()*H*.35;}else y=0;
+  const yy=H/2+Math.max(-H/2+1,Math.min(H/2-1,y));if(x===0)g.moveTo(x,yy);else g.lineTo(x,yy);}
+ g.stroke();
+ if(NG.callT0&&!NG.res){const s=Math.floor((performance.now()-NG.callT0)/1000);$('ngOnCall').textContent='On call '+fmtT(s);}
+}
+
+/* ---------- talking out loud: record, send to the voice helper for speech-to-text, say it ---------- */
+const NGM={state:'idle',stream:null,src:null,an:null,rec:null,chunks:[],auto:false,t0:0,heard:0,quiet:0,cancel:false};
+function ngHear(t){$('ngHear').textContent=t||'';}
+function ngMicUI(){const b=$('ngMic');b.classList.toggle('listen',NGM.state==='listen');b.classList.toggle('stt',NGM.state==='stt');
+ b.querySelector('b').textContent=NGM.state==='listen'?(NGM.auto?'Listening...':'Listening, let go to send'):NGM.state==='stt'?'Got it...':'Hold to talk';
+ if(NGM.state!=='listen')b.style.setProperty('--lv',0);}
+async function ngMicStart(auto){
+ if(NGM.state!=='idle'||NG.busy||NG.res||!NG.on)return;
+ if(!navigator.mediaDevices||!window.MediaRecorder){ngHear('This browser cannot record. Type instead.');return;}
+ if(!auto)ngStopSpeech(); // talking over him cuts him off
+ ngAC();NGM.state='listen';NGM.auto=auto;NGM.cancel=false;ngMicUI();ngHear('');
+ try{if(!NGM.stream)NGM.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}
+ catch(e){NGM.state='idle';ngMicUI();$('ngHands').checked=false;ngHear('The microphone is blocked. Allow it in the browser bar, or type instead.');return;}
+ if(NGM.state!=='listen'){if(NGM.state==='stop')NGM.state='idle';ngMicUI();return;} // let go before the mic opened
+ try{if(!NGM.an&&NGA.ac){NGM.src=NGA.ac.createMediaStreamSource(NGM.stream);NGM.an=NGA.ac.createAnalyser();NGM.an.fftSize=1024;NGM.src.connect(NGM.an);}}catch(e){}
+ const mime=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4','audio/webm'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m));
+ NGM.rec=new MediaRecorder(NGM.stream,mime?{mimeType:mime}:undefined);NGM.chunks=[];
+ NGM.rec.ondataavailable=e=>{if(e.data&&e.data.size)NGM.chunks.push(e.data);};NGM.rec.onstop=ngMicSend;
+ NGM.rec.start(200);NGM.t0=NGM.quiet=performance.now();NGM.heard=0;ngVad();
+}
+function ngMicStop(){if(NGM.state==='listen'&&NGM.rec&&NGM.rec.state!=='inactive'){NGM.state='stt';ngMicUI();NGM.rec.stop();}else if(NGM.state==='listen'&&!NGM.rec){NGM.state='stop';}}
+function ngMicHalt(release){NGM.cancel=true;if(NGM.rec&&NGM.rec.state!=='inactive'){try{NGM.rec.stop();}catch(e){}}NGM.rec=null;NGM.state='idle';ngMicUI();
+ if(release&&NGM.stream){NGM.stream.getTracks().forEach(t=>t.stop());NGM.stream=null;NGM.an=null;NGM.src=null;}}
+function ngVad(){ // voice activity: hands-free stops after you pause, and gives up if you say nothing
+ if(NGM.state!=='listen'||!NGM.rec)return;requestAnimationFrame(ngVad);
+ const now=performance.now();let rms=0;
+ if(NGM.an){const d=new Uint8Array(NGM.an.fftSize);NGM.an.getByteTimeDomainData(d);let s=0;for(let i=0;i<d.length;i++){const v=(d[i]-128)/128;s+=v*v;}rms=Math.sqrt(s/d.length);}
+ $('ngMic').style.setProperty('--lv',Math.min(1,rms*9).toFixed(2));
+ if(rms>.035){NGM.heard++;NGM.quiet=now;}
+ if(NGM.auto&&NGM.an){if(NGM.heard>5&&now-NGM.quiet>1200)return ngMicStop();if(NGM.heard<3&&now-NGM.t0>10000){NGM.cancel=true;return ngMicStop();}}
+ if(now-NGM.t0>25000)ngMicStop();
+}
+async function ngMicSend(){
+ const chunks=NGM.chunks;NGM.chunks=[];const cancel=NGM.cancel||!NG.on||NG.res;
+ const type=(NGM.rec&&NGM.rec.mimeType||'audio/webm').split(';')[0];NGM.rec=null;
+ if(cancel){NGM.state='idle';ngMicUI();if(NG.on&&!NG.res&&$('ngHands').checked&&!NGM.cancel)ngAfterSpeech();return;}
+ const blob=new Blob(chunks,{type});
+ if(blob.size<2500||(NGM.an&&NGM.heard<3)){NGM.state='idle';ngMicUI();ngHear("Didn't catch that.");if($('ngHands').checked)setTimeout(ngAfterSpeech,600);return;}
+ ngHear('');let text='';
+ try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
+  const r=await fetch(TTS_URL+'/stt',{method:'POST',headers:{'Content-Type':type},body:blob,signal:ctl.signal});clearTimeout(to);
+  if(!r.ok)throw new Error('stt '+r.status);text=String((await r.json()).text||'').trim();}
+ catch(e){NGM.state='idle';ngMicUI();$('ngHands').checked=false;ngHear('Talking out loud needs the voice helper running (see README). Type instead.');return;}
+ NGM.state='idle';ngMicUI();
+ if(!NG.on||NG.res)return;
+ if(!text||text.replace(/[^a-z]/gi,'').length<2){ngHear("Didn't catch that.");if($('ngHands').checked)setTimeout(ngAfterSpeech,600);return;}
+ ngHear('You said: "'+text+'"');ngSay(text,'own');
+}
+function ngAfterSpeech(){ // hands-free: when he's done talking, it's your turn
+ if(!NG.on||NG.res||NG.busy||NGV.busy||NGV.list.length||NGM.state!=='idle'||!$('ngHands').checked)return;
+ ngMicStart(true);
+}
+$('ngMic').addEventListener('pointerdown',ev=>{ev.preventDefault();$('ngMic').setPointerCapture&&$('ngMic').setPointerCapture(ev.pointerId);if(NGM.state==='listen'&&NGM.auto){ngMicStop();return;}ngMicStart(false);});
+['pointerup','pointercancel'].forEach(t=>$('ngMic').addEventListener(t,()=>{if(!NGM.auto)ngMicStop();}));
+$('ngMic').addEventListener('keydown',ev=>{if((ev.code==='Enter'||ev.code==='Space')&&!ev.repeat){ev.preventDefault();ev.stopPropagation();ngMicStart(false);}});
+$('ngMic').addEventListener('keyup',ev=>{if(ev.code==='Enter'||ev.code==='Space'){ev.preventDefault();ev.stopPropagation();if(!NGM.auto)ngMicStop();}});
+window.addEventListener('keydown',ev=>{if(state!=='neg'||$('ngTalk').hidden||ev.code!=='Space'||ev.repeat||ev.target===$('ngIn')||ev.target===$('ngMic'))return;ev.preventDefault();ngMicStart(false);});
+window.addEventListener('keyup',ev=>{if(state!=='neg'||ev.code!=='Space'||ev.target===$('ngIn')||ev.target===$('ngMic'))return;if(!NGM.auto)ngMicStop();});
+$('ngHands').addEventListener('change',()=>{if($('ngHands').checked){ngHear('Hands-free is on: talk when he finishes.');ngAfterSpeech();}else if(NGM.state==='listen'&&NGM.auto)ngMicHalt();});
+$('ngSnd').addEventListener('click',()=>ngSound(!NGA.on));
 $('negBtn').addEventListener('click',openNegotiator);
-$('ngCall').addEventListener('click',ngStart);
+$('ngCall').addEventListener('click',ngRingStart);
+$('ngAnswer').addEventListener('click',ngStart);
 $('ngBack').addEventListener('click',ngClose);
 $('ngQuit').addEventListener('click',()=>{if(NG.res)return;ngEnd('quit');});
-$('ngAgain').addEventListener('click',()=>{NG.on=false;openNegotiator();});
+$('ngAgain').addEventListener('click',()=>{NG.on=false;ngMicHalt(true);openNegotiator();});
 $('ngMenu').addEventListener('click',ngClose);
 $('ngForm').addEventListener('submit',ev=>{ev.preventDefault();ngSay($('ngIn').value,'own');});
 function frame(now){try{frameInner(now);}catch(err){showErr(err);requestAnimationFrame(frame);}}

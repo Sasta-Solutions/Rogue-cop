@@ -23,6 +23,29 @@ There are four suspects with different personalities, picked at random. With the
 (see below) he answers anything you say. Without it, he uses scripted lines, so the mode always
 works.
 
+### Talking out loud, music and sound
+
+- **The call:** the phone rings, you answer, and the line opens with street noise, sirens and
+  a score that slides from calm to tense as his tension rises (a heartbeat comes in near the
+  edge). Police lights and a red edge on the screen follow the tension too.
+- **His voice:** with the voice helper running (see *Suspect voices* below), the gunman speaks
+  every line through a phone-line filter, using ElevenLabs' expressive v3 model so he can shout,
+  crack or go quiet as the standoff changes. Dispatch reads intel to you over a police radio.
+- **Your voice:** hold the red **Hold to talk** button (or hold **Space**) and speak, then let go.
+  Tick **Hands-free** and the mic opens on its own after he finishes, and sends when you pause.
+  Talking cuts him off mid-line, like a real call. Speech-to-text also goes through the voice
+  helper (ElevenLabs Scribe), so it works in Firefox too. Typing always works.
+- **Sound on / off** sits next to **Hang up** and is remembered.
+
+The music and sound effects live in `audio/negotiator/` and were made with ElevenLabs by
+`python tools\make_neg_audio.py --env-file path\to\.env` (needs ffmpeg and numpy). Delete a file
+in `tools/raw_neg/` and run it again to re-roll that sound.
+
+Cost: a v3 line costs about 1 ElevenLabs credit per character, so a full negotiation is roughly
+1,000-1,500 credits; each thing you say out loud is a few seconds of speech-to-text. If v3 is
+busy the helper falls back to the fast voice model, and with no helper the browser's own voice
+reads his lines.
+
 ## Talk suspects down (optional, local AI)
 
 Walk up to a suspect you can see and press **N** (or tap **Talk** on touch). The game pauses and
