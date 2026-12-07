@@ -19,6 +19,28 @@ while the tab is hidden).
 - **Win:** he surrenders and everyone walks out. You get a score and 1 to 3 stars, and your best
   score is saved.
 
+### Two settings: Burrowton (for kids) and the city bank
+
+A switch at the top of the briefing picks the setting, and the game remembers it. **Burrowton** is
+the default: the same game and rules in a cartoon town of rabbits and other animals.
+
+- On Burrowton Fair day a grumpy animal (a raccoon, a squirrel, a duck, a tortoise...) has locked
+  himself inside a town building with **3 town treasures** (the Golden Carrot trophy, the Mayor's
+  top hat, the town birthday cake...). He hands them out the window one at a time.
+- When the clock hits zero the fair opens and the **Bunny Squad** hops in. If he gets too upset he
+  loses his temper, smashes the treasures and runs off. No weapons, no hostages, nothing scary.
+- Your team is two real rabbits: **Chief Clover** radios you the clues, and **Sergeant Fluff**
+  brings what you promise and cheers you on at the end. Their photos are in `img/burrowton/`;
+  their names live in `NG_BUNNY` in `index.html`.
+- Kid-sized secrets (nobody came to his birthday, his best friend moved away) and kid-sized
+  promises: snacks, a phone call, a spot at the fair are real; a hot-air balloon or "no trouble at
+  all" are not.
+- With the AI on, Claude makes up a new animal each call under kids' rules (ages 10+). Without it,
+  four ready-made animals use scripted lines. Cartoon sounds and a lighter "caper" score in the same
+  key replace the gunshots and the crime score.
+
+The city bank is the original, grittier standoff for teens and up.
+
 **With the AI on** (Claude on the website, or the local model at home) it is a real conversation:
 
 - **A new suspect every call.** The AI makes him up while you read the briefing and the phone
