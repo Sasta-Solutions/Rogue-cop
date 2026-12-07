@@ -70,9 +70,17 @@ def transcribe(audio, ctype):
 
 
 def speak(text, voice, model=MODEL):
+    with open_speech(text, voice, model) as r:
+        return r.read()
+
+
+def open_speech(text, voice, model=MODEL, stream=False):
+    """Asks ElevenLabs for speech and returns the open response. With stream=True the first
+    audio arrives in about half a second instead of after the whole line is made."""
     url = (
         "https://api.elevenlabs.io/v1/text-to-speech/"
         + voice
+        + ("/stream" if stream else "")
         + "?output_format=mp3_44100_64"
     )
     body = json.dumps(
@@ -92,8 +100,7 @@ def speak(text, voice, model=MODEL):
             "Accept": "audio/mpeg",
         },
     )
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return r.read()
+    return urllib.request.urlopen(req, timeout=20)
 
 
 class Handler(BaseHTTPRequestHandler):

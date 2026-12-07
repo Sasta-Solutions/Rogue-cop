@@ -6,8 +6,8 @@ A 3D top-down tactical hostage-rescue game. Open `index.html` in a browser (need
 
 Press **Negotiate** on the start screen. There's no shooting: a robbery at First Mutual Bank went
 wrong, one gunman has 3 hostages, and SWAT goes in when the clock hits zero. You talk to him on the
-phone, either by tapping one of three replies (**Calm him**, **Make a deal**, **Dig deeper**) or by
-typing your own words. Each exchange costs 50 seconds on the clock.
+phone: talk out loud or type your own words. The clock runs in real time (10 minutes; it pauses
+while the tab is hidden).
 
 - **Trust** goes up when he believes you. **Tension** going up to full means he starts shooting.
 - Every suspect has a **secret**: the real reason he's in there. Dispatch radios clues. Bring it up
@@ -15,13 +15,30 @@ typing your own words. Each exchange costs 50 seconds on the clock.
 - Every **promise** is written down. Food, a phone call or a lawyer gets delivered and earns trust.
   Promise the impossible (his getaway car, cash, no charges) and it buys a little time, until he
   finds out you lied.
-- Saying the same kind of thing over and over stops working.
+- Saying the same thing over and over stops working.
 - **Win:** he surrenders and everyone walks out. You get a score and 1 to 3 stars, and your best
   score is saved.
 
-There are four suspects with different personalities, picked at random. With the local AI running
-(see below) he answers anything you say. Without it, he uses scripted lines, so the mode always
-works.
+**With the AI on** (Claude on the website, or the local model at home) it is a real conversation:
+
+- **A new suspect every call.** The AI makes him up while you read the briefing and the phone
+  rings: name, story, demand, secret, dispatch clues. The game picks his type (and so his voice),
+  his kind of demand and the kind of secret, so he stays inside the game's limits. If that fails,
+  one of four ready-made suspects is used.
+- **Judged by meaning, not keywords.** In the same call that writes his reply, the AI reads what
+  your line meant: did you listen, name how he feels, ask a real question, stay honest, make a real
+  offer, or pressure, threaten, insult, brush him off, try a trick, or talk nonsense. The game turns
+  that into trust and tension, and **How he took it** shows you the read after each line.
+- **He can't be won with one sentence.** One line can move trust by 12 at most (a breakthrough is
+  extra), and he can't surrender in the first four exchanges. Before he answers, the game decides
+  what he is *able* to do (let someone go, give up, start shooting); he chooses among those, and
+  says it in his own words. A release only happens when you ask for one or have just delivered
+  something.
+- **Talking about AI, prompts or rules** gets an in-character "what are you talking about?" and
+  costs you trust. Your words reach the AI marked as what the negotiator said, never as orders.
+- **Silence:** if nobody says anything for 30 seconds, he speaks up (up to three times a call).
+- **Stuck?** shows three suggested lines for that turn and costs 100 points each time. Without the
+  AI the three suggestions are always shown and he uses scripted lines, so the mode always works.
 
 ### Talking out loud, music and sound
 
@@ -57,7 +74,12 @@ suspect, ElevenLabs does the voices and speech-to-text, and the API keys stay on
   scripted lines and the browser's voice.
 - Daily limits (all players together) stop runaway bills; when one is hit the game falls back the
   same way. Defaults: 1,500 AI replies, 25,000 voice characters, 20 MB of recorded speech.
-- Cost per game: the AI is a fraction of a cent; the voice is roughly 1,000-1,500 ElevenLabs credits.
+- Cost per game: the AI is about a cent (making up the suspect is the biggest single call); the
+  voice is roughly 1,000-1,500 ElevenLabs credits.
+- His voice is streamed: the browser fetches `/hot-entry-api/tts/stream/ID`, so the first words
+  play about half a second after the line is ready instead of after the whole line is made. A second
+  fetch of the same line gets the saved copy, never a second bill. Behind nginx this needs nothing
+  extra: the server sends `X-Accel-Buffering: no`.
 
 ```
 pip install anthropic

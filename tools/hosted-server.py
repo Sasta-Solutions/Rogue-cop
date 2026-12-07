@@ -24,8 +24,10 @@ import importlib.util
 import json
 import os
 import re
+import secrets
 import sys
 import threading
+import time
 import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -43,13 +45,17 @@ LIMITS = {  # per day, for everyone together; override in keys.env
     "tts_chars": int(os.environ.get("HOT_ENTRY_DAILY_TTS_CHARS", 25000)),
     "stt_bytes": int(os.environ.get("HOT_ENTRY_DAILY_STT_BYTES", 20 * 1024 * 1024)),
 }
-MAX_MSGS, MAX_MSG_CHARS, MAX_TOTAL_CHARS = 30, 4000, 24000
+MAX_MSGS, MAX_MSG_CHARS, MAX_TOTAL_CHARS = 40, 6000, 30000
+# The game asks for exactly two things: his next line on the phone, and a new suspect for each call.
+TOOLS_MAX_TOKENS = {"respond": 400, "create_suspect": 1800}
+TTS_TTL = 90  # seconds a prepared voice line waits for the player's browser to fetch it
 
 ACCESS = ""
 CLIENT = None
 STATE_FILE = ""
 _lock = threading.Lock()
 _used = {"day": "", "chat_calls": 0, "tts_chars": 0, "stt_bytes": 0}
+_tts_jobs = {}  # id -> one prepared voice line (text, voice, model), streamed once, then replayable
 
 
 def read_env(path):
@@ -107,8 +113,12 @@ def chat(req):
         raise ValueError("bad chat request")
     fn = tools[0].get("function") or {}
     name, schema = str(fn.get("name") or "respond"), fn.get("parameters")
-    if not isinstance(schema, dict):
+    if name not in TOOLS_MAX_TOKENS or not isinstance(schema, dict) or len(json.dumps(schema)) > 12000:
         raise ValueError("bad tool")
+    try:
+        max_tokens = max(100, min(TOOLS_MAX_TOKENS[name], int(req.get("max_tokens") or 300)))
+    except (TypeError, ValueError):
+        max_tokens = 300
     system, turns, total = [], [], 0
     for m in msgs:
         role, text = m.get("role"), m.get("content")
@@ -128,7 +138,7 @@ def chat(req):
     system.append("Answer with the JSON object only: the fields of the " + name + " tool described above.")
     resp = CLIENT.messages.create(
         model=MODEL,
-        max_tokens=300,
+        max_tokens=max_tokens,
         thinking={"type": "disabled"},  # a phone reply should come back fast
         system="\n\n".join(system),
         messages=turns,
@@ -139,7 +149,7 @@ def chat(req):
     text = next((b.text for b in resp.content if b.type == "text"), "")
     args = json.loads(text)
     if isinstance(args.get("say"), str):
-        args["say"] = args["say"][:400]
+        args["say"] = args["say"][:500]
     return {"model": MODEL, "choices": [{"index": 0, "finish_reason": "tool_calls", "message": {
         "role": "assistant", "content": None,
         "tool_calls": [{"id": resp.id, "type": "function", "function": {"name": name, "arguments": json.dumps(args)}}]}}]}
@@ -182,6 +192,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
+        if path.startswith("/tts/stream/"):
+            if not self._allowed():
+                return self._json(403, {"error": "open the private link first"})
+            return self._tts_stream(path[len("/tts/stream/"):])
         if path == "/health":
             ok = self._allowed() and _used.get("chat_calls", 0) < LIMITS["chat_calls"]
             return self._json(200 if ok else 403, {"ok": ok})
@@ -195,6 +209,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._chat()
         if path == "/tts":
             return self._tts()
+        if path == "/tts/open":
+            return self._tts_open()
         if path == "/stt":
             return self._stt()
         self._json(404, {"error": "not found"})
@@ -244,6 +260,101 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(audio)))
         self.end_headers()
         self.wfile.write(audio)
+
+    def _tts_request(self):
+        """Reads {text, voice, model} and counts it against the daily voice limit. Returns the job or None."""
+        raw = self._body(4096)
+        try:
+            req = json.loads(raw or b"")
+            text = re.sub(r"\s+", " ", str(req.get("text", ""))).strip()[: voice.MAX_CHARS]
+            vid, model = str(req.get("voice", "")), str(req.get("model") or voice.MODEL)
+        except (ValueError, TypeError, AttributeError):
+            self._json(400, {"error": "bad request"})
+            return None
+        if not text or not voice.VOICE_RE.match(vid) or model not in voice.MODELS:
+            self._json(400, {"error": "need text, a voice id and a known model"})
+            return None
+        if not spend("tts_chars", len(text)):
+            self._json(429, {"error": "daily voice limit reached"})
+            return None
+        return {"text": text, "voice": vid, "model": model}
+
+    def _tts_open(self):
+        """Step 1 of a streamed line: store it and hand back an id the browser's audio player can fetch."""
+        job = self._tts_request()
+        if job is None:
+            return
+        now = time.time()
+        with _lock:
+            for k in [k for k, v in _tts_jobs.items() if now - v["t"] > TTS_TTL]:
+                del _tts_jobs[k]
+            if len(_tts_jobs) >= 200:
+                return self._json(503, {"error": "busy"})
+            jid = secrets.token_urlsafe(16)
+            job.update(t=now, state="new", data=b"")
+            _tts_jobs[jid] = job
+        self._json(200, {"id": jid})
+
+    def _tts_stream(self, jid):
+        """Step 2: pass ElevenLabs' audio on as it arrives, so his voice starts in about half a second.
+        A repeat fetch of the same line (some browsers ask twice) gets the saved copy, never a new bill."""
+        with _lock:
+            job = _tts_jobs.get(jid)
+            if not job or time.time() - job["t"] > TTS_TTL:
+                job = None
+            elif job["state"] == "new":
+                job["state"] = "busy"
+            state = job and job["state"]
+        if not job:
+            return self._json(404, {"error": "not found"})
+        if state == "done" or state == "busy-copy":
+            data = job["data"]
+            self.send_response(200)
+            self.send_header("Content-Type", "audio/mpeg")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if state != "busy":
+            return self._json(409, {"error": "still playing"})
+        text, model = job["text"], job["model"]
+        try:
+            try:
+                r = voice.open_speech(text, job["voice"], model, stream=True)
+            except urllib.error.HTTPError as e:
+                if model != "eleven_v3":
+                    raise
+                sys.stderr.write("ElevenLabs v3 %s, using flash\n" % e.code)
+                text = re.sub(r"\[[^\]]*\]\s*", "", text).strip() or text
+                r = voice.open_speech(text, job["voice"], voice.MODEL, stream=True)
+        except urllib.error.HTTPError as e:
+            sys.stderr.write("ElevenLabs %s\n" % e.code)
+            job["state"] = "failed"
+            return self._json(502, {"error": "ElevenLabs %s" % e.code})
+        except Exception:
+            job["state"] = "failed"
+            return self._json(502, {"error": "ElevenLabs unreachable"})
+        buf = []
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "audio/mpeg")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Accel-Buffering", "no")  # nginx: pass it on as it comes
+            self.end_headers()
+            with r:
+                while True:
+                    chunk = r.read1(8192)
+                    if not chunk:
+                        break
+                    buf.append(chunk)
+                    self.wfile.write(chunk)
+                    self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            pass  # the player cut him off
+        finally:
+            job["data"] = b"".join(buf)
+            job["state"] = "done"
 
     def _stt(self):
         ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip()
