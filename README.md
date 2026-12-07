@@ -29,7 +29,7 @@ the default: the same game and rules in a cartoon town of rabbits and other anim
   top hat, the town birthday cake...). He hands them out the window one at a time.
 - When the clock hits zero the fair opens and the **Bunny Squad** hops in. If he gets too upset he
   loses his temper, smashes the treasures and runs off. No weapons, no hostages, nothing scary.
-- Your team is two real rabbits: **Chief Clover** radios you the clues, and **Sergeant Fluff**
+- Your team is two real rabbits: **Chief Bunn** radios you the clues, and **Sergeant Beast**
   brings what you promise and cheers you on at the end. Their photos are in `img/burrowton/`;
   their names live in `NG_BUNNY` in `index.html`.
 - Kid-sized secrets (nobody came to his birthday, his best friend moved away) and kid-sized

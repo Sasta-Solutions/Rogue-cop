@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<meta name="hot-entry-build" content="burrowton-2026-12-07.1">
+<meta name="hot-entry-build" content="burrowton-2026-12-07.2">
 <title>Rogue cop</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3070,7 +3070,7 @@ const ngDetails=p=>p.details||NG_DEMAND_DETAILS[p.first];
 const ngKind=p=>p.dk||NG_KIND[p.first];
 // ---------- Burrowton: the family setting. Same game and same rules, in a cartoon town of rabbits and other animals ----------
 // The two police officers are David's real rabbits (photos in img/burrowton/). Rename them here.
-const NG_BUNNY={chief:{name:'Chief Clover',img:'img/burrowton/chief.jpg',v:'EXAVITQu4vr4xnSDxMaL'},sgt:{name:'Sergeant Fluff',img:'img/burrowton/sergeant.jpg',v:'cgSgspJ2msm6clMCkdW9'}};
+const NG_BUNNY={chief:{name:'Chief Bunn',img:'img/burrowton/chief.jpg',v:'EXAVITQu4vr4xnSDxMaL'},sgt:{name:'Sergeant Beast',img:'img/burrowton/sergeant.jpg',v:'cgSgspJ2msm6clMCkdW9'}};
 const NG_PLACES=['the Carrot Cake Bakery','the Clock Tower','the Burrowton Library','the Burrowton TV station','Scoops Ice-Cream Parlor','the Town Hall','the Toy Shop','the Movie Theater'];
 const NG_TREASURES=[['🏆','the Golden Carrot trophy'],['🎩','the Mayor\'s top hat'],['🎂','the town birthday cake'],['🥕','the giant prize carrot'],['🎺','the parade trumpet'],['🧁','the blue-ribbon cupcakes'],['🗝️','the key to the city'],['🔔','the Fair bell'],['👑','the Carrot Queen crown'],['🧸','the prize teddy bear']];
 const NG_EM={raccoon:'🦝',badger:'🦡',bullfrog:'🐸',porcupine:'🦔',squirrel:'🐿️',mouse:'🐭',chipmunk:'🐿️',hedgehog:'🦔',tortoise:'🐢',owl:'🦉',goat:'🐐',beaver:'🦫',duck:'🦆',turkey:'🦃',peacock:'🦚',rooster:'🐓'};
@@ -3176,7 +3176,7 @@ const ngActBack=a=>{for(const k in NG_ACT_F)if(NG_ACT_F[k]===a)return k;return a
 const ngTreas=i=>(NG.treas&&NG.treas[i])||NG_TREASURES[i%NG_TREASURES.length];
 const ngCap=s=>String(s||'').replace(/^the /,'').replace(/^./,c=>c.toUpperCase());
 function ngFaceHTML(p){return p&&p.em?'<span class="em">'+p.em+'</span>':NG_SILH;}
-const NG_BUILD='burrowton-2026-12-07.1',NG_MAX_LINE=2000;
+const NG_BUILD='burrowton-2026-12-07.2',NG_MAX_LINE=2000;
 const NG_AUDIT={next:0,turns:[]};
 function ngStatus(text){const el=$('ngStatus');if(el)el.textContent=text||'';}
 function ngTrace(id,stage,data){
@@ -3574,7 +3574,7 @@ function ngEnd(how){
  $('ngBest').textContent=tot>best?(best?'New best score. Old best: '+best.toLocaleString()+'.':'First score on the board.'):'Best score: '+best.toLocaleString()+'.';
  if(how!=='surrender')ngHostages(how==='fire');
  const pal=$('ngEndPal');pal.hidden=!F;
- if(F){ // Sergeant Fluff has a word for her partner
+ if(F){ // Sergeant Beast has a word for her partner
   const win=how==='surrender',line=win?negPick(['Great job, partner! The fair is saved!','You did it, partner! Burrowton owes you a carrot cake.']):how==='quit'?'Hey, partner, we needed you on that call!':negPick(['Shake it off, partner. We\'ll get the next one.','Good try, partner. Let\'s go again.']);
   $('ngEndSay').textContent=NG_BUNNY.sgt.name+': "'+line+'"';if(win)setTimeout(()=>ngSfx('cheer',.8),900);
   const call=NG.callId;setTimeout(()=>{if(NG.on&&NG.res===how&&NG.callId===call)ngQueue({text:line,voice:NG_BUNNY.sgt.v,tags:win?'[excited, cheerful]':'[warm, encouraging]',clean:true});},1500);}
