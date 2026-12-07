@@ -3169,7 +3169,8 @@ async function ngGenerate(){
   'Make him a believable person who made a terrible choice, with a reason the player can come to understand. Fictional people only: no real people, no real companies. Nobody inside has been hurt. '+
   'PG-13: no slurs, no sexual content, no gore, no strong swearing. The secret must be something a careful negotiator can uncover from the dispatch clue and good questions, and it must give the player a real way to end this peacefully. '+
   'Write his lines the way a real man under pressure talks on a phone: short, plain and specific to him, never speeches. Every line is one or two sentences.';
- const user='Make the suspect for this call. Type: '+arch.tag+' ('+arch.feel+'), aged '+arch.age+'. His demand: '+NG_KINDS[kk].ask+'. The real reason behind it: '+theme+'. Do not use these first names: '+recent.concat(['Ray','Danny','Walt','Marco']).join(', ')+'.';
+ const L='ABCDEFGHJKLMNOPRSTVW',ini=negPick([...L])+'. and his last name with '+negPick([...L]); // the AI has favourite names: the game picks the initials
+ const user='Make the suspect for this call. Type: '+arch.tag+' ('+arch.feel+'), aged '+arch.age+'. His demand: '+NG_KINDS[kk].ask+'. The real reason behind it: '+theme+'. His first name starts with '+ini+'. Do not use these first names: '+recent.concat(['Ray','Danny','Walt','Marco']).join(', ')+'.';
  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
  try{
   const res=await fetch(NEG_URL+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
