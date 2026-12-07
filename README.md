@@ -6,7 +6,7 @@ A 3D top-down tactical hostage-rescue game. Open `index.html` in a browser (need
 
 Press **Negotiate** on the start screen. There's no shooting: a robbery at First Mutual Bank went
 wrong, one gunman has 3 hostages, and SWAT goes in when the clock hits zero. You talk to him on the
-phone: talk out loud or type your own words. The clock runs in real time (10 minutes; it pauses
+phone: type your own words (or speak them with the keyboard's dictation key). The clock runs in real time (10 minutes; it pauses
 while the tab is hidden).
 
 - **Trust** goes up when he believes you. **Tension** going up to full means he starts shooting.
@@ -62,7 +62,7 @@ The city bank is the original, grittier standoff for teens and up.
 - **Stuck?** shows three suggested lines for that turn and costs 100 points each time. Without the
   AI the three suggestions are always shown and he uses scripted lines, so the mode always works.
 
-### Talking out loud, music and sound
+### Voices, music and sound
 
 - **The call:** the phone rings, you answer, and the line opens with street noise, sirens and
   a score that slides from calm to tense as his tension rises (a heartbeat comes in near the
@@ -70,10 +70,10 @@ The city bank is the original, grittier standoff for teens and up.
 - **His voice:** with the voice helper running (see *Suspect voices* below), the gunman speaks
   every line through a phone-line filter, using ElevenLabs' expressive v3 model so he can shout,
   crack or go quiet as the standoff changes. Dispatch reads intel to you over a police radio.
-- **Your voice:** hold the red **Hold to talk** button (or hold **Space**) and speak, then let go.
-  Tick **Hands-free** and the mic opens on its own after he finishes, and sends when you pause.
-  Talking cuts him off mid-line, like a real call. Speech-to-text also goes through the voice
-  helper (ElevenLabs Scribe), so it works in Firefox too. Typing always works.
+- **Your voice:** on an iPad or phone, tap the text box, then the microphone key on the
+  on-screen keyboard and talk; the words appear in the box and **Say** sends them. On a PC,
+  type (or use the computer's own dictation, Windows key + H on Windows). The game has no
+  microphone of its own.
 - **Sound on / off** sits next to **Hang up** and is remembered.
 
 The music and sound effects live in `audio/negotiator/` and were made with ElevenLabs by
@@ -81,7 +81,7 @@ The music and sound effects live in `audio/negotiator/` and were made with Eleve
 in `tools/raw_neg/` and run it again to re-roll that sound.
 
 Cost: a v3 line costs about 1 ElevenLabs credit per character, so a full negotiation is roughly
-1,000-1,500 credits; each thing you say out loud is a few seconds of speech-to-text. If v3 is
+1,000-1,500 credits. If v3 is
 busy the helper falls back to the fast voice model, and with no helper the browser's own voice
 reads his lines.
 
@@ -89,13 +89,13 @@ reads his lines.
 
 On a website the game looks for a game server at `/hot-entry-api` on the same site, so players
 need nothing on their own PC. `tools/hosted-server.py` is that server: Claude (Haiku) plays the
-suspect, ElevenLabs does the voices and speech-to-text, and the API keys stay on the server.
+suspect, ElevenLabs does the voices, and the API keys stay on the server.
 
 - AI and voices switch on only after a player opens the private link once:
   `https://YOUR-SITE/hot-entry-api/unlock?k=ACCESS_KEY`. Without it the game still works, with
   scripted lines and the browser's voice.
 - Daily limits (all players together) stop runaway bills; when one is hit the game falls back the
-  same way. Defaults: 1,500 AI replies, 25,000 voice characters, 20 MB of recorded speech.
+  same way. Defaults: 1,500 AI replies, 25,000 voice characters.
 - Cost per game: the AI is about a cent (making up the suspect is the biggest single call); the
   voice is roughly 1,000-1,500 ElevenLabs credits.
 - His voice is streamed: the browser fetches `/hot-entry-api/tts/stream/ID`, so the first words
@@ -110,7 +110,7 @@ python tools/hosted-server.py --env-file keys.env --port 8095
 
 `keys.env` holds `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY` and `HOT_ENTRY_ACCESS` (16 or more
 letters/digits; it is the private link key). Serve `index.html` and `audio/` at `/hot-entry/`
-and proxy `/hot-entry-api/` to the server. Microphones only work on an `https://` site.
+and proxy `/hot-entry-api/` to the server.
 
 ## Talk suspects down (optional, local AI)
 
@@ -177,30 +177,17 @@ conversation with one suspect is about 400 credits. If the helper is off, the ga
 the browser voice.
 
 
-### Checking the complete voice conversation
+### Checking the conversation
 
 The preview identifies its build with the hot-entry-build meta tag. The page exposes
-hotEntryVoiceReport() for an in-memory report: what was recognized, what was submitted,
-whether the answer came from AI or the script, and whether playback started and finished.
-The report contains no access cookies or API keys. Reloading the page clears it.
+hotEntryVoiceReport() for an in-memory report: what was submitted, whether the answer came
+from AI or the script, and whether playback started and finished. The report contains no
+access cookies or API keys. Reloading the page clears it.
 
-- Spoken and typed lines can contain up to 2,000 characters; longer lines get an explicit warning.
-- Recording/transcription locks the other inputs. A line arriving during an AI request is queued.
+- Lines can contain up to 2,000 characters; longer lines get an explicit warning.
+- A line arriving during an AI request is queued.
 - Interrupting cancels queued and loading speech as well as playing speech.
 - If playback is blocked, **Play reply** lets the player retry it.
 - **AI conversation** / **Scripted conversation** shows which kind of reply was actually used.
 
-Unit regressions: node tools/test-hold-to-talk.cjs and node tools/test-negotiator-dialogue.cjs.
-
-Browser regressions need Playwright (npm install --no-save --package-lock=false playwright;
-npx playwright install chromium) and ffmpeg. Start a static server on port 8891, then run
-node tools/test-voice-browser.cjs. These use real browser recording/playback with simulated
-service replies to check cancellation, input locking and recovery.
-
-node tools/test-live-voice.cjs tests the authenticated preview with real speech-to-text, AI
-and voice services. It uses synthetic officer speech in tools/fixtures/ through Chromium's
-test microphone device; it does not prove a physical microphone or speakers work.
-Supply the private session access value through HOT_ENTRY_TEST_ACCESS, or use existing SSH
-access selected by HOT_ENTRY_SSH. Credentials are never written into the test report.
-HOT_ENTRY_TEST_DIR selects where screenshots, WAV files and reports go (default: ignored
-output/voice-tests/). Live checks consume normal service credits.
+Regressions: node tools/test-negotiator-dialogue.cjs.
